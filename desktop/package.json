@@ -56,7 +56,7 @@
       "allowToChangeInstallationDirectory": false,
       "deleteAppDataOnUninstall": false,
       "runAfterFinish": true,
-      "installerLanguages": ["de_DE", "en_US", "es_ES", "fr_FR", "it_IT", "pl_PL", "pt_BR"]
+      "installerLanguages": ["de_DE", "en_US", "es_ES", "fr_FR", "it_IT", "pl_PL", "pt_BR", "tr_TR"]
     },
     "appx": {
       "identityName": "Anrede.PureQuillWriter",
@@ -68,7 +68,7 @@
       "backgroundColor": "#8C3B2E",
       "minVersion": "10.0.17763.0",
       "maxVersionTested": "10.0.22621.0",
-      "languages": ["de-DE", "en-US", "es-ES", "fr-FR", "it-IT", "pl-PL", "pt-BR"]
+      "languages": ["de-DE", "en-US", "es-ES", "fr-FR", "it-IT", "pl-PL", "pt-BR", "tr-TR"]
     },
     "linux": {
       "icon": "build/icon.png",
