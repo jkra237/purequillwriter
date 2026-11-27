@@ -89,8 +89,17 @@ immer genau einen Commit, der sie anfasst.
   `werkzeuge/pruefen/silben-absatz.cjs`; echtes Word meldet den Absatz als
   „nicht trennen“, LibreOffice trennt ihn in ODT, DOCX und RTF nicht.
 
-- **Türkisch als Prüfsprache** (Tom, 2026-11-27; Oberfläche und Hilfe
-  folgen): Rechtschreibung mit dem Wörterbuch aus LibreOffice (TDD, MPL 2.0,
+- **Türkische Oberfläche und Hilfe** (Tom, 2026-11-27): achte Sprache in
+  `UI_LANGS` mit Flagge, `I18N.tr` (alle Einträge), `PL()` mit achtem
+  Argument (fehlt eine Fassung, gilt jetzt Englisch statt Deutsch), Hilfe mit
+  allen 40 Themen; im Thema „Sayfa biçimi“ steht schon die Silbentrennung,
+  die andere Sprachen noch nicht erwähnen. **Suchfelder falten İ/I/ı/i**
+  (`suchKlein()`, Hilfe-Suche, Index, Befehlspalette): „İÇİNDEKİLER“ fand
+  vorher nichts, weil `toLowerCase` aus İ ein i mit Kombinationspunkt macht.
+  Der Hilfe-Index schreibt den Anfangsbuchstaben nach der Hilfesprache groß
+  („İçindekiler“ statt „Içindekiler“).
+
+- **Türkisch als Prüfsprache** (Tom, 2026-11-27): Rechtschreibung mit dem Wörterbuch aus LibreOffice (TDD, MPL 2.0,
   `dict/tr.*`, 38 MB) — **nicht im Paket**, wie das deutsche beim ersten
   Prüfen einmal von suvantra.eu/dict/ geholt und behalten (der Server packt
   es mit Brotli). Gemessen mit `werkzeuge/pruefen/woerterbuch-messen.cjs`:

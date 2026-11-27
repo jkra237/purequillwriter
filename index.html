@@ -14715,9 +14715,14 @@ function commandList(){
 /* Treffer zuerst am Anfang des Namens, dann am Wortanfang, dann irgendwo im
    Namen, dann in Suchwörtern und Pfad. Mehrere Wörter müssen alle treffen.
    Verstreute Buchstaben zählen nicht mehr — sie lieferten Unsinn. */
+/* Kleinschreibung für Suchfelder, die İ/I/ı/i gleich behandelt: toLowerCase
+   macht aus „İ“ ein i mit Kombinationspunkt (U+0307), und „ı“ bliebe ı — eine
+   Suche nach „İÇİNDEKİLER“ fand „içindekiler“ nicht. Für Suchfelder ist die
+   großzügige Faltung richtig; die Rechtschreibprüfung hat ihre eigene Regel. */
+function suchKlein(s){return String(s).toLowerCase().replace(/̇/g,"").replace(/ı/g,"i")}
 function befehlTreffer(q,c){
-  const woerter=q.toLowerCase().split(/\s+/).filter(Boolean);if(!woerter.length)return 0;
-  const lab=c.label.toLowerCase(),rest=(c.such+" "+c.pfad+" "+c.grp).toLowerCase();
+  const woerter=suchKlein(q).split(/\s+/).filter(Boolean);if(!woerter.length)return 0;
+  const lab=suchKlein(c.label),rest=suchKlein(c.such+" "+c.pfad+" "+c.grp);
   let summe=0;
   for(const w of woerter){
     const i=lab.indexOf(w);
@@ -38333,12 +38338,642 @@ backup per portarti dietro il tuo lavoro.</p></nur-a>
 <nur-b><p class="hsec">«Collega a un file» manca nel menu</p>
 <p>Leggere e scrivere file veri richiede Chrome o Edge. Negli altri browser, usa invece
 <b>Crea backup</b> e <b>Carica backup</b>.</p></nur-b>`}]}
+],
+tr:[
+{b:"Başlarken",t:[
+ {t:"PureQuill Writer hakkında",k:"hakkında;genel bakış;giriş",b:`
+<p><nur-b>PureQuill Writer tamamen tarayıcınızda çalışan bir kelime işlemcidir. Kurulacak bir şey
+yoktur, oturum açmanız da gerekmez.</nur-b><nur-a>PureQuill Writer kendi bilgisayarınız için bir kelime işlemcidir. Oturum açmanız
+gerekmez ve internet bağlantısı olmadan çalışır — yalnızca Almanca ve Türkçe sözlükler bir kez
+indirilir ve sonra saklanır.</nur-a> Metniniz hiçbir yere gönderilmez.</p>
+<p>Kısa notlardan çok uzun metinler için yapılmıştır: el yazmaları, raporlar, tezler. Onu düz
+bir metin düzenleyiciden ayıran üç şey vardır:</p>
+<ul>
+<li>Milimetreyle ölçülen ve yazıcıdan çıkanla birebir aynı olan <b>gerçek bir sayfa</b>.</li>
+<li>Çalışmaya ait olan ama metne girmeyen notlar için bir <b>pano</b>.</li>
+<li>Yazarken vurgulanabilen ve bakılabilen, tekrar eden terimlerden oluşan bir <b>sözlükçe</b>.</li>
+</ul>
+<p>Ayrıca bakın: <a data-goto="Üç görünüm">Üç görünüm</a>.</p>`},
+
+ {t:"Üç görünüm",k:"görünümler;modlar;yazma;notlar;sözlükçe;geçiş",b:`
+<p>Sol kenardaki üç düğme görünümler arasında geçiş yapar. Her biri kendi durumunu korur;
+böylece yerinizi kaybetmeden aralarında gidip gelebilirsiniz.</p>
+<table class="hkeys">
+<tr><td><b>Yaz</b></td><td><kbd>Alt</kbd>+<kbd>1</kbd></td><td>Sayfadaki belge.</td></tr>
+<tr><td><b>Notlar</b></td><td><kbd>Alt</kbd>+<kbd>2</kbd></td><td>Not panosu.</td></tr>
+<tr><td><b>Sözlükçe</b></td><td><kbd>Alt</kbd>+<kbd>3</kbd></td><td>Terim koleksiyonlarınız.</td></tr>
+</table>
+<p>Notlar ve sözlükçe girişleri tek bir belgeye değil programa aittir — hangi belge açık olursa
+olsun kullanılabilir kalırlar.</p>`},
+
+ {t:"İlk belgeniz",k:"yeni belge;oluştur;başla;sekmeler;yeniden adlandır",b:`
+<p>İlk kullanımda program bir dil ve bir renk şeması sorar, ardından yeni bir belge ya da var olan
+bir dosya önerir.</p>
+<p><b>Başka bir belge oluşturmak için</b> sekme şeridinin sağındaki <b>+</b> işaretine tıklayın
+ya da <b>Dosya &rsaquo; Yeni belge</b> komutunu seçin (<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd>).
+Önce bir sayfa biçimi sorulur; bu daha sonra istediğiniz zaman değiştirilebilir.</p>
+<p>Belgeler üstte sekme olarak görünür. Sırasını değiştirmek için bir sekmeyi sürükleyin. Yeniden
+adlandırmak, çoğaltmak, renk vermek ya da kapatmak için sağ tıklayın — veya tüm belgeleri bir kerede kapatın. Kopya, dosyası dışında her şeyiyle “Başlık (Kopya)” adıyla hemen yanında açılır: ilk kaydedişte nereye konacağı sorulur. Son belgeyi kapatmak sizi karşılama ekranına döndürür.</p>
+<p>Her belgenin kendi başlığı, sayfa biçimi, yazı tipi ve satır aralığı vardır. Bunları
+değiştirmek yalnızca içinde bulunduğunuz belgeyi etkiler.</p>`},
+
+ {t:"Çalışmanız nerede saklanır",k:"kaydetme;depolama;otomatik kayıt;tarayıcı deposu;kaybolan çalışma",b:`
+<p>Metniniz siz yazarken sürekli kaydedilir. Hatırlamanız gereken bir Kaydet komutu yoktur ve
+sağ alttaki durum çubuğu her zaman ne durumda olduğunu söyler.</p>
+<p>Çalışma <b>üç yerde</b> tutulabilir:</p>
+<ol>
+<li><b><nur-b>Bu tarayıcı</nur-b><nur-a>Bu program</nur-a></b> — her zaman ve her şey.<nur-b> Programı açtığınız adrese
+bağlıdır ve tarayıcı verilerinizi silerseniz kaybolur.</nur-b><nur-a> Programın verileriyle birlikte bu bilgisayarda tutulur. Programı
+kaldırmak onu silmez; <b>Tüm verileri sil</b> siler.</nur-a></li>
+<li><b>Diskteki bir dosya</b> — isteğe bağlı ve yalnızca içinde bulunduğunuz belge, ona
+iğnelenmiş notlarla birlikte. <b>Dosya &rsaquo; Her şeyi kaydet &rsaquo; Bir dosyaya
+bağla…</b> ile kurulur; bundan sonra her kayıtta birlikte yazılır. Başka bir bilgisayarda — ya da <nur-b>tarayıcı
+deposu temizlendikten</nur-b><nur-a>program yeniden kurulduktan</nur-a> sonra — <b>Bağlı bir dosyayı aç…</b> onu geri getirir.</li>
+<li><b>Otomatik yedekleme</b> — isteğe bağlı ve programın tüm durumu: her belge, not,
+sözlükçe ve ayar.</li>
+</ol>
+<p>Aynı eksiksiz durumu <b>Dosya &rsaquo; Her şeyi kaydet</b> ile elle de yazabilirsiniz.
+Program ayrıca 1. yerin içinde her belge için
+<a data-goto="Sürüm geçmişi ve ara kayıtlar">ara kayıtlar</a> tutar — geri dönebileceğiniz
+noktalar.</p>
+<p>Durum çubuğunda bir gün kırmızıyla <b>Kaydedilmedi</b> yazarsa, <nur-b>tarayıcı</nur-b><nur-a>depo</nur-a> artık
+hiçbir şey saklamayı reddediyor demektir. Hemen bir yedek alın ve biraz yer açın.</p>
+<p>Ayrıca bakın: <a data-goto="Otomatik yedekleme">Otomatik yedekleme</a>.</p>`}]},
+
+{b:"Yazma",t:[
+ {t:"Yazma ve biçimlendirme",k:"kalın;italik;altı çizili;üstü çizili;yazı tipi;boyut;renk;vurgu",b:`
+<p>Sayfanın üstündeki araç çubuğu karakter biçimlendirmesini taşır. Oradaki her şey seçili
+metne uygulanır; hiçbir şey seçili değilse bundan sonra yazacağınıza.</p>
+<table class="hkeys">
+<tr><td>Kalın</td><td>{kz*:fett}</td></tr>
+<tr><td>İtalik</td><td>{kz*:kursiv}</td></tr>
+<tr><td>Altı çizili</td><td>{kz*:unter}</td></tr>
+<tr><td>Üstü çizili</td><td><b>Biçim</b> &rarr; <b>Metin</b></td></tr>
+<tr><td>Daha büyük metin</td><td>{kz*:groesser}</td></tr>
+<tr><td>Daha küçük metin</td><td>{kz*:kleiner}</td></tr>
+</table>
+<p>Yazı tipi ve boyut, buradaki her şey gibi yalnızca seçime uygulanır. Tüm belgeyi değiştirmek için önce <kbd>{kz:alles}</kbd> ile her şeyi seçin.</p>
+<p><b>Yazı boyutu</b> düzenlenebilir bir kutudur: yanındaki oktan listedeki bir boyutu seçin ya da
+4 ile 200 arasında herhangi bir değer yazıp <kbd>Enter</kbd> tuşuna basın. Ok tuşları değeri adım adım değiştirir.</p>
+<p><b>Metin rengi</b> ve <b>vurgu</b> her biri hazır renklerden bir palet ve geri kalan her şey
+için bir renk seçici açar. Düğmenin altındaki şerit neyin kullanılacağını gösterir.</p>
+<p>Vurgu, kapladığı metni de koyulaştırır; böylece pasaj koyu renk şemalarında okunabilir kalır.
+İkisini birden istiyorsanız önce vurguyu, sonra metin rengini uygulayın.</p>
+<p><b>Üst simge ve alt simge</b> Biçim menüsünde <b>Karakter</b> altında bulunur — birimler,
+formüller ve elle dizmek istediğiniz rakamlar için.</p>
+<p><b>Biçim &rsaquo; Biçimlendirmeyi temizle</b> karakter biçimlendirmesini kaldırır ve sözcükleri bırakır. Başlıklar ve alıntılar normal metne dönüşür, hizalama ve girinti sıfırlanır; listeler liste olarak kalır. Seçim yoksa Word'deki gibi imlecin bulunduğu sözcükte çalışır.</p>`},
+
+ {t:"Paragraflar ve başlıklar",k:"başlık;paragraf;hizalama;girinti;satır aralığı;paragraf aralığı",b:`
+<p><b>Paragraf stili</b> kutusu geçerli paragrafı gövde metnine, bir başlığa, bir alt başlığa ya da
+dört başlık düzeyinden birine dönüştürür. Ana hat ve içindekiler tablosu başlıklardan oluşturulur;
+bu yüzden bir satırı yalnızca büyütüp kalın yapmak yerine başlık kullanın.
+Başlık ve alt başlık, Word'deki gibi ikisinin de dışında kalır.</p>
+<table class="hkeys">
+<tr><td>Sola hizala</td><td>{kz:links} · <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd></td></tr>
+<tr><td>Ortala</td><td>{kz:mitte} · <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd></td></tr>
+<tr><td>Sağa hizala</td><td><nur-a>{kz:rechts} · </nur-a><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd></td></tr>
+<tr><td>İki yana yasla</td><td>{kz:blocksatz}</td></tr>
+</table>
+<p><b>Bir paragrafı içeri almak için</b> başında <kbd>Tab</kbd> tuşuna basın;
+<kbd>Shift</kbd>+<kbd>Tab</kbd> geri alır. Tablo içinde bu tuşlar hücreler arasında gezinir.</p>
+<p><b>Satır ve paragraf aralığı</b> Word'deki gibi çalışır: seçili paragraflara ya da imlecin bulunduğu paragrafa uygulanır. Hizalama düğmelerinin yanındaki düğme 1,0 ile 3,0 arasını sunar ve paragrafın önüne ve arkasına boşluk ekler ya da kaldırır; <b>Biçim &rsaquo; Paragraf…</b> (sağ tık menüsünde de vardır) girintiler (sol, sağ, ilk satır, asılı), önce ve sonra aralık ile tek, 1,5 satır, çift, en az, tam ya da birden çok olarak satır aralığı içeren tam iletişim kutusunu açar. Tüm belgeyi değiştirmek için önce her şeyi seçin ({kz:alles}); iletişim kutusundaki <b>Varsayılan olarak ayarla</b>, aralığı belgenin varsayılanı yapar.<nur-a> Word'deki gibi kısayollar: {kz:zabEins} tek, {kz:zabAnderthalb} 1,5 satır, {kz:zabZwei} çift, {kz:abstVor} önce aralık açık veya kapalı.</nur-a></p>`},
+
+ {t:"Listeler ve alıntılar",k:"liste;madde işareti;numaralı;alıntı;blok alıntı;işaretler",b:`
+<p>Bir listeyi araç çubuğundan, <b>Biçim</b> menüsünden ya da boş bir paragrafın başına
+<code>- </code> veya <code>1. </code> yazarak başlatın — boşluğu yazdığınız anda liste olur.</p>
+<p><kbd>Enter</kbd> sonraki maddeyi başlatır; boş bir maddede listeden çıkar.
+<kbd>Tab</kbd> bir maddeyi bir düzey içeri alır.</p>
+<p><b>Biçim &rsaquo; Madde işaretli liste</b> ve <b>Numaralı liste</b> işaret stilleri de sunar —
+noktalar, daireler, kareler, tireler ve onay işaretleri; ondalık, parantezli, harfler ve Roma rakamları.
+Stil içinde bulunduğunuz listeye uygulanır; böylece farklı listeler farklı olabilir.</p>
+<p><b>Alıntılar</b> <b>Biçim &rsaquo; Alıntı</b> menüsünden ya da paragraf stili kutusundan
+Word'deki gibi üç stilde gelir: Alıntı, Belirgin Alıntı ve Tipografik Alıntı. Boş bir alıntı
+satırında <kbd>Enter</kbd> tuşuna iki kez basmak alıntıdan çıkar.</p>`},
+
+ {t:"Tablolar",k:"tablo;satırlar;sütunlar;hücreler;başlık satırı",b:`
+<p>Bir tabloyu, boyutu seçmek için üzerinde sürüklediğiniz bir ızgara açan araç çubuğu düğmesiyle
+ya da boş bir paragrafın başına <code>/table</code> yazarak ekleyin.</p>
+<p><kbd>Tab</kbd> sonraki hücreye geçer; son hücrede bir satır ekler.
+<kbd>Shift</kbd>+<kbd>Tab</kbd> geri gider.</p>
+<p>Satır ve sütun komutları için <b>tablonun içinde sağ tıklayın</b>: üste veya alta ekle, sola
+veya sağa ekle, satırı sil, sütunu sil, tabloyu sil ve ilk satırı başlık satırına dönüştür.</p>
+<p><b>Sütun genişliklerini veya satır yüksekliklerini değiştirmek için</b> iki hücre arasındaki
+kenarlığı sürükleyin. Genişlikler yüzde olarak tutulur; böylece yakınlaştırmaya ve sayfa biçimi
+değişikliğine dayanır.</p>
+<p>Araç çubuğunun altındaki <b>tablo çubuğu</b> Word'dekileri de sunar: <b>Hücreleri birleştir</b> (önce birkaç hücre seçin) ve <b>Hücreleri böl</b>, <b>Gölgelendirme</b>, <b>Kenarlıklar</b> (tümü, dış, iç, hiçbiri; çizgi kalınlığı ve rengi), <b>Hücrede hizalama</b> (üst, orta, alt) ve <b>Sütun genişliği</b> (eşit dağıt, sayfa genişliğine sığdır). İmleç yalnızca tablodaysa kenarlıklar tüm tabloya uygulanır.</p>
+<p><b>Tablo stili</b> (tablo çubuğundaki ilk düğme ya da sağ tık › Tablo stili…) bir tabloyu Word'deki gibi tek adımda giydirir: ızgara, yeşil, mavi, turuncu, gri veya sade — başlık satırı renkli, ilk sütun kalın, satırlar şeritli. Her biri kapatılabilir; biçimlendirme .docx, .odt ve .doc dosyalarında korunur.</p>
+<p><b>Başlık satırlarını yinele</b> (bir satırda sağ tık › Başlık satırlarını yinele): buraya kadarki ilk satırlar, tablonun uzandığı her sayfanın başında yeniden görünür — Word'deki gibi ekranda ve baskıda. Kapatmak için bir başlık satırında yeniden tıklayın. Word, LibreOffice ve RTF belgeleri bu ayarı korur.</p>`},
+
+ {t:"Resimler",k:"resim;görsel;fotoğraf;resim yazısı;alternatif metin;yeniden boyutlandır",b:`
+<p>Bir resmi araç çubuğundan ekleyin ya da <code>/image</code> yazın. Dosya belgeye gömülür; böylece
+yedeklerinizle birlikte taşınır — birkaç büyük fotoğrafın <nur-b>tarayıcının deposunu</nur-b><nur-a>depoyu</nur-a> hızla
+dolduracağını unutmayın. Yüklenen bir Word belgesiyle gelen resimler için de aynısı geçerlidir.</p>
+<p>Seçmek için <b>bir resme tıklayın</b>. Üstünde düzen, hizalama, resim yazısı, diğer seçenekler
+(ekran okuyucular için alternatif metin, resmi değiştir) ve silme içeren bir çubuk belirir. Yeniden
+boyutlandırmak için yuvarlak köşeleri sürükleyin.</p>
+<p><b>Düzen</b> resmin metinle nasıl durduğunu belirler: <b>Metinle aynı satırda</b> (paragraflar
+arasında), <b>Metni kaydır</b> (solda veya sağda, metin yanından akar; taşımak için sürükleyin),
+<b>Metnin arkasında</b> ya da <b>Metnin önünde</b> (ikisi de serbestçe taşınabilir). Bu bir imza
+için de çalışır. Metnin arkasındaki bir resmi seçmek için harflerin yanına tıklayın.</p>
+<p>Resim yazısı, resmin bir <b>şekiller tablosunda</b> sayılmasını sağlar.</p>`},
+
+ {t:"Bağlantılar ve sayfa sonları",k:"bağlantı;köprü;url;sayfa sonu",b:`
+<p><b>Bir bağlantı eklemek veya düzenlemek için</b> metni seçin ve
+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>K</kbd> tuşlarına basın ya da araç çubuğu düğmesini kullanın.
+Bağlantılar yeni bir sekmede açılır.</p>
+<p><b>Sayfa sonu</b>, ardından geleni yeni bir sayfaya zorlar. Araç çubuğu düğmesini,
+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd> tuşlarını kullanın ya da <code>/break</code> yazın.
+Yazarken etiketli bir çizgi olarak görünür ve yazdırırken kaybolur.</p>
+<p><b>Bir sayfa sonunu kaldırmak için</b> ondan sonraki paragrafın başında Geri tuşuna ya da ondan önceki paragrafın sonunda Sil tuşuna basın — veya çizgiye tıklayıp Sil tuşuna basın. Geri al onu geri getirir.</p>`},
+
+ {t:"Yazarken otomatik düzeltme",k:"otomatik düzeltme;tırnak;tırnak işaretleri;uzun tire;büyük harf",b:`
+<p>Siz yazarken dört düzeltme yapılır. Dördü de açık başlar ve <b>Ayarlar &rsaquo; Otomatik
+Düzeltme</b> altında tek tek kapatılabilir.</p>
+<table class="hkeys">
+<tr><td><b>Tırnak işaretleri</b></td><td>Düz tırnaklar tipografik tırnaklara dönüşür.</td></tr>
+<tr><td><b>Uzun tire</b></td><td>İki kısa çizgi bir uzun tireye dönüşür.</td></tr>
+<tr><td><b>Büyük harf</b></td><td>Cümlenin ilk harfi büyük yapılır, ancak “vb.” veya “örn.” gibi kısaltmalardan sonra yapılmaz. Büyük harfi Geri tuşuyla ya da Ctrl+Z ile küçüğe çevirirseniz öyle kalır ve program noktadan önceki sözcüğü hatırlar. Öğrenilen sözcükleri Ayarlar → Otomatik Düzeltme altında kaldırabilirsiniz.</td></tr>
+<tr><td><b>Listeler</b></td><td><code>- </code> veya <code>1. </code> bir liste başlatır.</td></tr>
+<tr><td><b>Çizgiler</b></td><td><code>---</code> ve <kbd>Enter</kbd> bir çizgi çizer; <code>___</code> kalın, <code>===</code> çift, <code>***</code> noktalı.</td></tr>
+</table>
+<p>Hangi tırnak işaretlerinin kullanılacağı menülerin diline değil <b>yazım diline</b> bağlıdır —
+Almanca ve Lehçe alttan açar, Fransızca ve İspanyolca köşeli tırnak kullanır, İngilizce, Portekizce
+ve Türkçe üstten tırnak kullanır. Kısaltmadaki kesme işareti tanınır ve olduğu gibi bırakılır.</p>
+<p>Her düzeltme, diğer tuş vuruşları gibi <kbd>Ctrl</kbd>+<kbd>Z</kbd> ile geri alınabilir.</p>`}]},
+
+{b:"Sayfa",t:[
+ {t:"Sayfa biçimi ve kenar boşlukları",k:"sayfa biçimi;kâğıt;a4;letter;kenar boşlukları;yönlendirme;birimler",b:`
+<p><b>Dosya &rsaquo; Sayfa biçimi</b>, içinde bulunduğunuz belgenin kâğıt boyutunu, yönlendirmesini ve
+dört kenar boşluğunu belirler. Altı biçim hazırdır — A4, DIN 5008 mektup, el yazması sayfası, A5,
+cep kitabı ve US Letter — ve kendi ölçülerinizi de girebilirsiniz.</p>
+<p>Ölçüler, <b>Ayarlar &rsaquo; Genel</b> altında inç'e geçmediğiniz sürece milimetre
+cinsindendir.</p>
+<p><b>Sol ve sağ kenar boşlukları</b> sayfanın üstündeki cetvelde sürüklenerek de değiştirilebilir.</p>
+<p>Yeni belgelerin bu biçimle başlaması için <b>Varsayılan olarak ayarla</b> kutusunu işaretleyin.</p>
+<p><b>Görünüm &rsaquo; Sayfa kenar boşlukları</b> kenar boşluklarını sayfada ince kılavuz çizgiler
+olarak gösterir. Yazarken yön vermek içindir ve asla yazdırılmaz.</p>
+<p><b>Biçim &rsaquo; Sayfa &rsaquo; Tireleme</b>, sözcükleri satır sonunda hecelerine göre böler —
+ekranda, baskıda ve PDF'te aynı şekilde. Belge başına açılır; tek bir paragrafı
+<b>Biçim &rsaquo; Paragraf…</b> içindeki <b>Tireleme yapma</b> ile hariç tutabilirsiniz, örneğin
+başka dildeki bir alıntı için.</p>`},
+
+ {t:"Üst ve alt bilgiler",k:"üst bilgi;alt bilgi;sayfa başlığı;yer tutucular;kenardan uzaklık",b:`
+<p>Word'deki gibi üst veya alt bilgiyi açmak için <b>sayfanın üst ya da alt kenar boşluğuna çift tıklayın</b>: doğrudan sayfaya yazarsınız, metnin geri kalanı griye döner ve <b>Üst bilgi</b> veya <b>Alt bilgi</b> etiketli kesikli bir çizgi metnin nerede başladığını gösterir. Araç çubuğunun altında bir çubuk sayfa numarası, tarih, başlık, resim, <b>Farklı ilk sayfa</b>, <b>Tek ve çift sayfalar farklı</b>, kâğıt kenarından uzaklık ve <b>Alt bilgiye git</b> sunar.</p>
+<p>Dört yer tutucu her sayfada değiştirilir:</p>
+<table class="hkeys">
+<tr><td><code>{page}</code></td><td>sayfa numarası</td></tr>
+<tr><td><code>{pages}</code></td><td>toplam sayfa sayısı</td></tr>
+<tr><td><code>{title}</code></td><td>belge başlığı</td></tr>
+<tr><td><code>{date}</code></td><td>bugünün tarihi</td></tr>
+</table>
+<p><b>Satır başına hizalama:</b> her satır, Word'deki gibi araç çubuğunun hizalama düğmeleriyle sola, ortaya veya sağa hizalanabilir. Kalın, italik, altı çizili ve üstü çizili de çalışır; diğer düğmeler burada gri görünür. <b>Alan içeriğiyle birlikte büyür</b> ve metni aşağı iter; asla altına girmez. Kâğıt kenarından uzaklığı çubuğa girin (<b>Üstten</b> veya <b>Alttan</b>).</p>
+<p><b>Kâğıt kenarından uzaklık</b> — satırın kendisinin durduğu yer — sayfa biçimine aittir ve
+<b>Dosya &rsaquo; Sayfa biçimi</b> altında, kenar boşluklarının yanında ayarlanır.</p>
+<p>Logo gibi <b>resimler</b> çubuktaki resim düğmesiyle ya da <b>Üst ve alt bilgi</b> iletişim
+kutusundaki <b>Resim ekle</b> ile eklenir. Orada tarafı (sol, orta, sağ) ve yüksekliği seçer ya da
+resmi kaldırırsınız. Bir Word belgesinin üst ve alt bilgisindeki resimler de gelir ve Word'de
+bulundukları yerde kalır.</p>
+<p><b>Üst ve alt bilgi</b> iletişim kutusundaki <b>Farklı ilk sayfa</b>, Word'deki gibi 1. sayfaya
+kendi üst ve alt bilgisini verir — logosu yalnızca ilk sayfada olan bir antetli kâğıt ya da üst
+bilgisiz bir kapak sayfası için. Bunlar boş başlar; kenardan uzaklıklar ortaktır.</p>
+<p>Satırın içinde <kbd>Ctrl</kbd>+<kbd>B</kbd>, <kbd>I</kbd> ve <kbd>U</kbd> metindeki gibi çalışır. Word'den gelen biçimlendirme ve sekmeler de gelir: Word, LibreOffice ve RTF'den gelen sekme durakları orada ayarlandıkları yerde kalır. Onlar yoksa, Word'ün üst bilgi stilindeki gibi ilk sekme ortaya, ikincisi sağ kenara atlar.</p>
+<p><b>Tek ve çift sayfalar farklı</b> da aynı şekilde çalışır: 2, 4, 6 … sayfalar kendi üst ve alt bilgisini alır, örneğin sayfa numarası dış kenarda olacak şekilde. Farklı bir ilk sayfa önceliklidir.</p>
+<p><kbd>Enter</kbd> yeni bir satır başlatır, <kbd>Shift</kbd>+<kbd>Enter</kbd> yalnızca satırı böler, <kbd>Tab</kbd> bir sekme ekler. Bitirmek için: <b>Üst ve alt bilgiyi kapat</b>, <kbd>Esc</kbd> ya da metne çift tıklama.</p>`},
+
+ {t:"Sayfa numaraları",k:"sayfa numaraları;numaralandırma;sayfalandırma",b:`
+<p><b>Ekle &rsaquo; Sayfa numaraları</b>, her sayfanın altındaki sade bir sayfa numarasını açar ve
+kapatır.</p>
+<p><code>{page}</code> içeren kendi alt bilginizi kurarsanız, o sade numaranın yerini alır —
+ikisi asla birlikte görünmez.</p>`},
+
+ {t:"Yakınlaştırma ve sayfa genişliği",k:"yakınlaştırma;büyütme;sığdır;sayfa genişliği",b:`
+<p>Yakınlaştırma denetimi sağ alttadır. Bir düzey seçmek ya da kendiniz girmek için yüzdeye
+tıklayın.</p>
+<table class="hkeys">
+<tr><td>Yakınlaştır</td><td><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>+</kbd></td></tr>
+<tr><td>Uzaklaştır</td><td><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>−</kbd></td></tr>
+<tr><td>Fare tekerleğiyle yakınlaştır</td><td><kbd>Ctrl</kbd> + fare tekerleği</td></tr>
+<tr><td>Sayfa genişliğine sığdır</td><td><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>0</kbd></td></tr>
+</table>
+<p><b>Sayfa genişliğine sığdır</b> etkinken, pencereyi yeniden boyutlandırdığınızda yakınlaştırma
+pencereyi izler. Düzeyi elle ayarlamak bunu kapatır.</p>`},
+
+ {t:"Yazdırma ve baskı önizleme",k:"yazdır;pdf;önizleme;pdf dışa aktar",b:`
+<p><b>Baskı önizleme</b> (<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>) belgeyi tam olarak
+yazdırılacağı gibi gösterir — sayfa numaraları, üst bilgiler, kenar boşlukları ve her şeyiyle.
+Zaten gördüğünüz sayfalardan oluşturulur; bu yüzden önizleme ile kâğıt farklı olamaz. <kbd>Esc</kbd> onu kapatır.</p>
+<p><b>Yazdırmak için</b> <kbd>Ctrl</kbd>+<kbd>P</kbd> tuşlarına basın ya da <b>Dosya &rsaquo; Yazdır</b> komutunu kullanın.</p>
+<p><b>PDF oluşturmak için</b> <b>Dosya &rsaquo; Farklı kaydet &rsaquo; PDF belgesi</b> komutunu seçin. Bu
+<nur-b>aynı yazdırma iletişim kutusunu açar; hedef olarak <i>PDF olarak kaydet</i> seçeneğini seçin</nur-b><nur-a>doğrudan kaydetme iletişim kutusuna gider</nur-a>.</p>`}]},
+
+{b:"Uzun metinlerle çalışma",t:[
+ {t:"Panodaki notlar",k:"notlar;pano;yapışkan notlar;renkler",b:`
+<p><b>Notlar</b> görünümü (<kbd>Alt</kbd>+<kbd>2</kbd>), çalışmaya ait olan ama metne girmeyen her
+şey için kartlardan oluşan bir panodur: açık sorular, araştırma bağlantıları, hatırlatmalar.</p>
+<p><b>Bir not oluşturmak için</b> araç çubuğunun solundaki düğmeyi kullanın ya da
+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> tuşlarına basın — bu, görünüm değiştirmeden yazarken
+de çalışır. Yeni bir not, imleç başlığındayken açılır.</p>
+<p>Yan panelde açmak için <b>bir nota tıklayın</b>. Taşımak için <b>sürükleyin</b>; yeni notlar sol
+üstteki ilk boş yeri alır. Kenarının ötesine sürüklediğinizde pano kayar.</p>
+<p>Notlara düzenleyicinin altındaki panelden yedi renkten biri verilebilir.</p>`},
+
+ {t:"Bir notu bir bölüme iğneleme",k:"iğnele;bağlantı noktası;notu bağla;kenar notları;yorum",b:`
+<p>Bir not, bir yorum gibi metindeki bir veya daha fazla yere bağlanabilir.</p>
+<p>Pencere üstte seçili bölümü gösterir. Notu aşağıdaki alana yazın, bir renk seçin ve <b>Not ekle</b> düğmesine tıklayın (ya da <kbd>Ctrl</kbd>+<kbd>Enter</kbd>). Zaten var olan bir notu bağlamak için <b>Var olan bir notu bu bölüme bağla</b> kısmını açın.</p>
+<p><b>Bölümü seçin</b> ve <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> tuşlarına basın ya da
+sağ tıklayıp bir not iğnelemeyi seçin. Bölüm işaretlenir ve not kaç yere bağlı olduğunu
+gösterir.</p>
+<p><b>Görünüm &rsaquo; Kenar boşluğunda notlar</b> açıkken, iğnelenmiş notlar siz yazarken sayfanın
+yanında görünür. Birine tıklamak onun yerine atlar; bir not birkaç yere bağlıysa oklar aralarında
+gezinir.</p>
+<p>İğnelenmiş bölümler yalnızca işaretçi kenardaki notlarının üzerinde dururken ya da not seçiliyken renklenir; böylece çok sayıda notta bile metin sade kalır. <b>Görünüm &rsaquo; Vurguları her zaman göster</b> onları renkli tutar; kenarda not yokken her zaman gösterilirler. Tersi yönde, iğnelenmiş bir
+bölüme sağ tıklamak <b>Notu vurgula</b> seçeneğini sunar; bu, yan paneldeki ilgili notu öne
+çıkarır.</p>
+<p>İşaretli metni silmek notu silmez — not yalnızca o bağlantıyı kaybeder.</p>`},
+
+ {t:"Sözlükçe",k:"sözlükçe;terimler;tanımlar;arama;terimleri vurgula",b:`
+<p><b>Sözlükçe</b> görünümü (<kbd>Alt</kbd>+<kbd>3</kbd>), yazınızda tekrar eden terimleri tutar —
+karakterler, yerler, teknik sözcükler — her biri bir tanım ve isteğe bağlı bir kategoriyle.</p>
+<p>Girişler, solda terim ve sağda tanımıyla listelenir; seçtiğiniz sıralamaya göre baş harfe ya da
+kategoriye göre gruplanır.</p>
+<p><b>Görünüm &rsaquo; Sözlükçe terimlerini vurgula</b>, bu terimlerin metinde göründükleri her yerin
+altını çizer; üzerine gelindiğinde tanım görünür.</p>
+<p><b>Yazarken bir terim eklemek için</b> onu metinde seçin ve sağ tık menüsünden <b>Sözlükçe girişi
+olarak ekle</b> komutunu seçin. En kısa yol budur — bunun için görünüm değiştirmeniz gerekmez.</p>
+<p><b>Yazarken bir terime bakmak için</b> <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd> tuşlarına basın.
+Bir sonuca tıklamak terimi imlecin bulunduğu yere ekler.</p>`},
+
+ {t:"Birden çok sözlükçe",k:"sözlükçeler;koleksiyonlar;ata;içe aktar;csv dışa aktar",b:`
+<p>Birden fazla sözlükçe tutabilirsiniz — bir fantastik romanla bir ders kitabının ortak terimi
+yoktur ve onları karıştırmak ikisinde de yanlış sözcükleri vurgular.</p>
+<p>Sözlükçe görünümünün üstündeki sekmeler <b>hangi sözlükçeye baktığınızı</b> değiştirir.
+Bu tek başına başka hiçbir şeyi değiştirmez: bir belge kendisine verilen sözlükçeyi korur.</p>
+<p><b>Bir belgenin hangi sözlükçeyi kullanacağına karar vermek için</b> başlıktaki <b>Atanmış</b>
+açılır listesini kullanın. Her açık belgeyi bir onay işaretiyle ve hiç atama olmaması için bir
+girişle listeler. O belgede yalnızca atanmış sözlükçenin terimleri vurgulanır.</p>
+<p><b>İçe ve dışa aktarma</b> aynı başlıkta, ⋮ düğmesinin altındadır. Bir sözlükçe tablo (.csv)
+ya da yedek (.json) olarak yazılabilir ve ikisinden de geri okunabilir — baktığınız sözlükçeye ya da
+dosyanın adını taşıyan yeni bir sözlükçe olarak. Zaten var olan terimler çoğaltılmaz, atlanır.</p>`},
+
+ {t:"Dipnotlar",k:"dipnot;atıf;sayfa altı notlar",b:`
+<p><b>Ekle &rsaquo; Dipnot</b> imlecin bulunduğu yere numaralı bir atıf koyar ve notu düştüğü
+sayfanın altına yerleştirir.</p>
+<p>Dipnotlar siz yazarken kendilerini yeniden numaralandırır ve ait oldukları metinle birlikte
+hareket eder. Atfı silmek notu da kaldırır.</p>
+<p><b>Ekle &rsaquo; Sonnot</b> da aynı şekilde çalışır, ancak notları Word'deki gibi i, ii, iii olarak numaralandırıp belgenin sonunda toplar. Notunu düzenlemek için bir işarete tıklayın.</p>`},
+
+ {t:"İçindekiler ve şekiller tablosu",k:"içindekiler tablosu;içindekiler;içerik;şekiller",b:`
+<p><b>Ekle &rsaquo; İçindekiler tablosu</b> (<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>I</kbd>)
+belgedeki başlıklardan bir liste oluşturur. Stil seçimi, kaç başlık düzeyinin dahil edileceği,
+sayfa numaralarının gösterilip gösterilmeyeceği ve giriş ile numara arasında hangi dolgu
+karakterinin kullanılacağı sunulur.</p>
+<p>Tablo siz yazarken güncellenir ve tek tek başlıklar ondan hariç tutulabilir.</p>
+<p><b>Şekiller tablosu</b>, resim yazısı olan resimler için aynı şekilde çalışır. <b>Ayarlar &rsaquo;
+Genel</b> altında açtığınızda sunulur.</p>`},
+
+ {t:"Ana hat",k:"ana hat;gezinme;yapı;başlığa atla",b:`
+<p><b>Görünüm &rsaquo; Ana hat</b> (<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd>) belgedeki her
+başlığı listeleyen bir panel açar. Birine tıklamak oraya atlar.</p>
+<p>Uzun bir el yazmasında bu genellikle dolaşmanın en hızlı yoludur — kaydırmaktan da aramaktan da
+hızlı.</p>
+<p>Her bölüm orada ilk satırı ve sözcük sayısıyla bir kart olarak görünür, toplam en üsttedir. Bir
+bölümü alt bölümleriyle birlikte taşımak için soldaki tutamaçtan sürükleyin; üzerine geldiğinizde
+sağda beliren oklar daha hassastır. Başlığın önündeki nokta bir durum belirler —
+<i>Taslak</i>, <i>Devam ediyor</i> veya <i>Bitti</i> — böylece bir kitabın ne durumda olduğunu görürsünüz. Durum
+belgede kalır; Word dosyalarına yazılmaz.</p>`},
+
+ {t:"Yazma hedefi",k:"hedef;sözcük sayısı;amaç;oturum",b:`
+<p><b>Araçlar &rsaquo; Yazma hedefi belirle</b>, durum çubuğundaki sözcük sayısının yanına küçük bir
+sayaç koyar — sessiz bir çubukla <i>640 / 1.000</i>.</p>
+<p><b>Hedefi başlattığınızdan ya da “Baştan başla”yı seçtiğinizden beri</b> yazdıklarınızı tüm
+belgelerde sayar ve programı kapatmaya dayanır. Hedefe ulaştığınızda çubuğun yeşile dönmesi dışında
+hiçbir şey olmaz. Alarm yoktur.</p>
+<p>Hedefi yeniden açmak için durum çubuğundaki sayaca tıklayın: hedefi değiştirin, <b>Baştan başla</b> ya da hedefi <b>Hedefi bitir</b> ile kapatın.</p>`},
+
+ {t:"Belge notu",k:"not defteri;belge notları;olay örgüsü notları",b:`
+<p><b>Görünüm &rsaquo; Belge Notu</b> (<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd>) yan panelde her
+belge için bir tane olmak üzere düz bir metin alanı açar.</p>
+<p>Panonun bir üst düzeyindedir: bir bölüm hakkında değil, belgenin kendisi hakkında düşünceler —
+olay örgüsünün nereye gitmesi gerektiği, neyin hâlâ kontrol edilmesi gerektiği. İçeriği asla metinde
+ve asla bir dışa aktarmada görünmez, ama yedeklerle birlikte taşınır.</p>`}]},
+
+{b:"Denetleme ve bitirme",t:[
+ {t:"Yazım denetimi",k:"yazım;yazım denetimi;sözlük;diller;kendi sözcükler",b:`
+<p><b>Araçlar &rsaquo; Yazım denetimi</b> (<kbd>F7</kbd>) belgeyi baştan sona dolaşır ve tanımadığı
+sözcükleri önerilerle birlikte listeler.</p>
+<p>Sözlük her dil için bir kez indirilir ve program açık kaldığı sürece hazır bekler. Sekiz dil
+vardır: Almanca, İngilizce, Fransızca, İspanyolca, İtalyanca, Portekizce, Lehçe ve Türkçe. Dil
+<b>Ayarlar &rsaquo; Genel</b> altında ayarlanır.</p>
+<p>Her sözcük için bir öneriyi kabul edebilir, kendi düzeltmenizi yazabilir, bir kez yok sayabilir
+ya da kendi sözcüklerinize ekleyebilirsiniz — bunlar tüm belgelerde hatırlanır.</p>
+<nur-a><p><b>Almanca ve Türkçe sözlükler bir kez indirilir.</b> Lisansları ya da boyutları nedeniyle
+Store paketiyle birlikte gelmezler; bu yüzden ilk denetimde indirilirler. Ardından
+bilgisayarınızda kalırlar ve denetim diğerleri gibi çevrimdışı çalışır.</p></nur-a>
+<nur-b><p><b>Sözlüklerin gerçek bir adrese ihtiyacı vardır.</b> Dosyayı çift tıklayarak açtıysanız
+yazım denetimi onları getiremez. Programı bir web adresinden ya da yerel bir sunucudan sunmak bunu
+çözer.</p></nur-b>`},
+
+ {t:"Metni temizleme",k:"temizle;düzenle;çift boşluk;bölünmez boşluk;boş paragraflar",b:`
+<p><b>Araçlar &rsaquo; Metni temizle</b>, uzun bir el yazmasında biriken küçük dağınıklığı bulur ve
+tek tek ya da hepsini birden kaldırmayı önerir:</p>
+<ul>
+<li>çift boşluklar</li>
+<li>satır sonundaki boşluklar</li>
+<li>bölünmez boşluklar</li>
+<li>art arda boş paragraflar</li>
+</ul>
+<p>Art arda en fazla iki boş paragraf bilinçli bir boşluk sayılır ve dokunulmaz; ancak üçüncüden
+itibaren azaltılırlar — o zaman da bire değil ikiye.</p>`},
+
+ {t:"Bul ve değiştir",k:"bul;ara;değiştir;büyük/küçük harf eşleştir;tam sözcük",b:`
+<table class="hkeys">
+<tr><td>Bul</td><td>{kz:suchen} · <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd></td></tr>
+<tr><td>Değiştir</td><td>{kz:ersetzen} · <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>H</kbd></td></tr>
+</table>
+<p>Sayfanın üstünde bir çubuk belirir. Eşleşmeleri sayar ve <kbd>Enter</kbd> ya da oklarla
+aralarında gezinir. İki seçenek aramayı daraltır: <b>büyük/küçük harf eşleştir</b> ve
+<b>tam sözcük</b>.</p>
+<p><b>Değiştir</b> sekmesi ikinci bir alan ekler: <b>Bir kez değiştir</b> geçerli eşleşmeye,
+<b>Tümünü değiştir</b> hepsine uygulanır. <kbd>Esc</kbd> çubuğu kapatır.</p>`},
+
+ {t:"Okuma görünümü ve odak modu",k:"okuma görünümü;oku;dikkat dağıtmayan;odak modu",b:`
+<p><b>Okuma görünümü</b> (<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd>) tüm arayüzü gizler ve
+yalnızca metni tek, rahat bir sütunda gösterir. İçine yazılamaz. Çalışma işaretleri — not bağlantı
+noktaları, sözlükçe alt çizgileri, sayfa sonu etiketleri — metnin parçası olmadıkları için gizlenir.</p>
+<p>Metnin nasıl ilerlediğini değil, nasıl okunduğunu değerlendirmek için kullanın. <kbd>Esc</kbd>
+geri döndürür.</p>
+<p><b>Odak modu</b> (<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>) başka bir şeydir: sayfa dışındaki
+her şeyi soluklaştırır ve yazmaya devam etmenizi sağlar.</p>`}]},
+
+{b:"Dosyalar, yedekler ve ayarlar",t:[
+ {t:"Var olan dosyaları açma",k:"aç;içe aktar;docx;odt;rtf;markdown;html;txt",b:`
+<p><b>Dosya &rsaquo; Dosyayı aç</b> başka yerde yazılmış dosyaları açar. Her biri yeni bir sekme
+olur; birkaçı aynı anda açılabilir.</p>
+<table class="hkeys">
+<tr><td>.docx</td><td>Word</td></tr>
+<tr><td>.doc</td><td>Word 97–2003</td></tr><tr><td>.dotx, .dot, .docm</td><td>Word şablonları ve makrolu Word (makrolar olmadan)</td></tr>
+<tr><td>.odt</td><td>OpenDocument (LibreOffice)</td></tr>
+<tr><td>.ott, .fodt</td><td>OpenDocument şablonu, tek bir XML dosyası olarak OpenDocument</td></tr>
+<tr><td>.rtf</td><td>Rich Text</td></tr>
+<tr><td>.html, .htm</td><td>web sayfaları</td></tr>
+<tr><td>.md</td><td>Markdown</td></tr>
+<tr><td>.txt</td><td>düz metin</td></tr>
+</table>
+<p>Paragraflar, başlıklar, kalın, italik, altı çizili, üstü çizili, tablolar ve her iki liste türü
+aktarılır — numaralı listeler numaralı kalır, stilleri (1., a., I.) ve iç içe yapıları da gelir.</p>
+<p>Word bu tür biçimlendirmeyi genellikle sözcüklerin kendisinde değil bir <b>stilde</b> tutar ve
+PureQuill Writer okurken bu stilleri çözümler. Bu yüzden yazarı düzgün başlık ve gövde stilleriyle
+çalışmış bir belge, Word'de nasıl göründüyse öyle gelir.</p>
+<p><b>Sayfa yapısı</b> belgeyle birlikte gelir: kâğıt boyutu, yönlendirme, dört kenar boşluğu ve
+üst ve alt bilginin kenardan uzaklığı. Bilinen bir kâğıt adıyla tanınır; böylece bir A4 belgesi
+adsız bir ölçü olarak değil <i>A4</i> olarak gelir.</p>
+<p><b>Üst bilgi, alt bilgi ve dipnotlar</b> da aktarılır. Word'ün sayfa numarası alanları bu programın
+yer tutucularına dönüşür; böylece <code>{page}</code>, dosyada saklanmış olan sabit sayı olarak gelmek
+yerine saymaya devam eder. Tablo sütun genişlikleri belgeden okunur ve oran olarak tutulur; böylece
+kâğıt boyutu değişikliğine dayanır.</p>
+<p><b>Resimler de gelir</b>, Word'de sahip oldukları genişlikle. Belgeye gömülürler, yani
+<nur-b>tarayıcının deposunda</nur-b><nur-a>programın deposunda</nur-a> dururlar — bu yüzden bir dosya çok sayıda resim getirdiğinde
+ne kadarının eklendiği söylenir ve hemen bir yedek önerilir. Bir Word belgesinin içermediği, yalnızca
+bağlantı verdiği resimler gelemez: başka birinin bilgisayarında dururlar.</p>
+<p>Aktarılmayanlar: yorumlar, izlenen değişiklikler, metin kutuları, şekiller ve denklemler.
+Birleştirilmiş tablo hücreleri ayrı hücrelere dönüşür. Birkaç bölüme ayrılmış belgeler son bölümün
+yapısını korur, çünkü buradaki bir belgenin bölüm başına değil tek bir sayfa biçimi vardır. 2007
+öncesinin eski ikili .doc biçimi (Word 97–2003) de açılır: metin, biçimlendirme, listeler, tablolar,
+resimler, dipnotlar ve sonnotlar, üst ve alt bilgiler ve not olarak yorumlar. İzlenen değişiklikler
+kabul edilmiş olarak gösterilir. Yalnızca eski WMF/EMF grafikleri ve metin kutuları dışarıda kalır ve bir not bunu söyler.</p>
+<p><b>Bir Word dosyasını yeniden kaydettiğinizde hiçbir şey kaybolmaz.</b> Yorumlar ait oldukları metnin yanında notlara dönüşür ve Word'e yorum olarak geri gider; sonnotlar ve izlenen değişiklikler de gelir. PureQuill Writer'ın kendisinin gösteremediği veya düzenleyemediği şeyler — grafikler, denklemler, metin kutuları, şekiller, eski EMF resimleri — metinde kesikli bir kutu olarak kalır ve Word'e değişmeden geri gider. Böyle bir kutuyu silebilirsiniz ama düzenleyemezsiniz. Sütunlar, bölümler ve çift sayfa üst bilgileri de korunur.</p>`},
+
+ {t:"Farklı kaydetme",k:"kaydet;dışa aktar;word;docx;epub;e-kitap;okuyucu;kindle;pdf;html;markdown;metin;csv",b:`
+<p><b>Dosya &rsaquo; Kaydet</b> ({kz:speichern}) açık belgeyi Word dosyasına yazar. İlk seferde program nereye koyacağını sorar; sonrasında aynı dosyanın üzerine yazar. Açtığınız bir .docx, .odt veya .rtf doğrudan kendi biçiminde geri yazılır. Başlık çubuğu dosya adını biçimiyle birlikte gösterir; durum çubuğunda dosya adının yanındaki nokta dosyanın güncel olup olmadığını gösterir ve güncel değilse bir belgeyi kapatmadan önce sorulur. Çalışmanız zaten sürekli saklanır — Kaydet, başkasına verebileceğiniz ya da bir bulut klasöründe tutabileceğiniz dosyayı oluşturur.</p>
+<p>PureQuill'in okuyabildiği ama yazamadığı dosyalar — eski bir .doc, şablonlar, .docm — Word'deki gibi başlık çubuğunda <b>[Uyumluluk modu]</b> gösterir. Kaydet o zaman bir .docx oluşturur; özgün dosyaya dokunulmaz.</p>
+<p><b>Dosya &rsaquo; Farklı kaydet</b> belgeyi bir dosya olarak yazar. Word biçimi ilk sıradadır, çünkü
+olağan durum odur — bu program olsun ya da olmasın her yerde okunabilir.</p>
+<table class="hkeys">
+<tr><td><b>Word belgesi</b></td><td>.docx, biçimlendirmeyle</td></tr>
+<tr><td><b>OpenDocument Metni</b></td><td>.odt, LibreOffice ve OpenOffice için</td></tr>
+<tr><td><b>Rich Text Format</b></td><td>.rtf, eski programlar ve alışveriş için</td></tr>
+<tr><td><b>E-kitap</b></td><td>.epub, okuma cihazları için</td></tr>
+<tr><td><b>PDF</b></td><td>yazdırma iletişim kutusu üzerinden</td></tr>
+<tr><td><b>Web sayfası</b></td><td>.html</td></tr>
+<tr><td><b>Markdown</b></td><td>.md</td></tr>
+<tr><td><b>Düz metin</b></td><td>.txt</td></tr>
+<tr><td><b>Tablo olarak sözlükçe</b></td><td>.csv</td></tr>
+</table>
+<p>Word dışa aktarması sayfa yapısını, üst bilgiyi, alt bilgiyi ve dipnotları beraberinde taşır; sayfa
+numaraları orada saymaya devam eden Word alanlarına dönüşür.</p>
+<p><b>EPUB</b> dışa aktarması metni başlıklarda bölümlere ayırır ve okuyucu için bir içindekiler
+tablosu oluşturur. Kaydetmeden önce kısa bir iletişim kutusu yazarı ve bölümlerin nerede başladığını
+sorar — her alan isteğe bağlıdır. Yazı tipi, kenar boşlukları ve gece modu dosya tarafından değil
+okuma cihazı tarafından ayarlanır.</p>
+<p><b>Ham bir metin dosyasından e-kitaba:</b> <b>Dosya &rsaquo; Farklı kaydet &rsaquo; E-kitap &rsaquo; E-kitabı hazırla</b> bölümleri belirler, metni düzenler ve kitap tipografisi ekler. Adım adım: <b>E-kitap oluşturma</b>.</p>
+<p><b>Bir e-okuyucuya:</b> kaydedilen <b>.epub</b> dosyasını USB üzerinden cihazın klasörüne kopyalayın ya da
+Calibre ile gönderin. Kindle için: dosyayı ek olarak kişisel <b>@kindle.com</b> adresinize
+(Amazon hesabınızda “İçeriğinizi ve Cihazlarınızı Yönetin” altında listelenir) e-postayla gönderin ya
+da Windows'taki <b>Send to Kindle</b> uygulamasına bırakın.</p>
+<p>Bir dışa aktarma başkasına vermek içindir. Her şeyiyle birlikte geri okunamaz — bunun için bir
+yedek kullanın.</p>`},
+
+ {t:"E-kitap oluşturma",k:"e-kitap;ekitap;epub;kindle;kobo;tolino;bölüm;içindekiler tablosu;kitap tipografisi;kapak;isbn;yardımcı;hazırla;roman;yayımla",b:`
+<p>Her belge, Kindle, Kobo, Tolino, Apple Books ve çoğu okuma uygulamasında çalışan <b>EPUB</b>
+biçiminde bir e-kitap olabilir. İzlenecek yol şudur:</p>
+<ol>
+<li><b>Metni açın ya da yazın.</b> Bir Word, OpenOffice, RTF ya da düz metin dosyası
+<b>Dosya &rsaquo; Aç</b> ile açılır.</li>
+<li><b>Hazırlayın:</b> <b>Dosya &rsaquo; Farklı kaydet &rsaquo; E-kitap &rsaquo; E-kitabı hazırla…</b> üç adımda yol gösterir —
+bölümler, düzenleme, kitap tipografisi. Ayrıntılar aşağıda.</li>
+<li><b>Dışa aktarın:</b> <b>Dosya &rsaquo; Farklı kaydet &rsaquo; E-kitap</b>. Başlığı ve yazarı kontrol edin,
+varsa bir kapak ekleyin ve <b>Dışa aktar</b> düğmesine basın.</li>
+<li><b>Okuyun:</b> .epub dosyasını cihaza kopyalayın ya da Kindle'ınıza gönderin (bkz.
+<b>Farklı kaydetme</b>). Başkasına vermeden önce bir kez bir okuma uygulamasında açmaya değer.</li>
+</ol>
+<p><b>Bölümler.</b> E-kitap her <b>Başlık 1</b>'de yeni bir bölüm başlatır ve içindekiler tablosunu
+onlardan oluşturur. Bunları kendiniz ayarlayabilirsiniz — bir bölümün ilk satırına tıklayın ve
+paragraf stili kutusunda “Başlık 1”i seçin — ya da yardımcının bulmasına izin verin.
+Bir bölüm başlatabilecek her şeyi üç grupta listeler: <i>bölüm başlangıcına benzeyen</i> satırlar
+(“Bölüm 3”, “Önsöz”, ortalanmış bir “II”), <i>zaten başlık olarak biçimlendirilmiş</i> satırlar ve
+<i>muhtemelen bir alt başlık</i> olan satırlar (kalın ya da kısa satırlar). Onay işareti “burada bir
+bölüm başlıyor” demektir; metne tıklamak belgedeki yeri gösterir. Uzun listeler onarlık sayfalara
+bölünür. Onay işareti olmayan mevcut bir Başlık 1, Başlık 2 olur: başlık olarak kalır ama artık bir
+bölüm başlatmaz.</p>
+<p><b>Düzenleme.</b> Yardımcı, düz metin dosyalarının beraberinde getirdiklerini sayar — boş satırlar,
+cümle ortasındaki satır sonları, sahne geçişi olarak ***, düz tırnak işaretleri, uzun tire yerine --,
+çift boşluklar — ve düzeltir. Olduğu gibi kalması gerekenin işaretini kaldırın.</p>
+<p><b>Kitap tipografisi.</b> Boşluk yerine girintili paragraflar, her bölüm yeni bir sayfada, isterseniz
+büyük bir ilk harf — kendi metninizden bir önizlemeyle. Bu yalnızca e-kitap için geçerlidir; yazarkenki
+görünüm değişmez.</p>
+<p><b>Belgeniz olduğu gibi kalır.</b> <b>Uygula</b>, tüm sayfa ayarları ve e-kitap bilgileriyle
+“Başlık (e-kitap)” adında yeni bir belge oluşturur ve değişiklikleri orada yapar. Özgün belge hem
+programda hem de dosya olarak değişmeden kalır ve e-kitap özgün başlığı korur. Belgenin kendisini
+değiştirmeyi tercih ederseniz, son adımda bunu işaretleyin; önceki sürüm o zaman sürüm geçmişinde
+saklanır.</p>
+<p><b>Dışa aktarma iletişim kutusundaki denetim.</b> EPUB iletişim kutusu en üstte belgenin hazır olup
+olmadığını gösterir: “12 bölüm, içindekiler tablosuyla” ve “Metin düzenlendi” için yeşil, “Bölüm yok”
+ya da “Metin hâlâ ham” için kırmızı. Altındaki <b>E-kitabı hazırla…</b> yardımcıyı istediğiniz zaman
+açar.</p>
+<p><b>İpuçları.</b> Kapak en iyi dik bir JPEG ya da PNG olarak, yaklaşık 1600 × 2560 piksel çalışır.
+Bölümlere ayrılmış bir kitap için <i>Bölümleri başlat</i> altında “Başlık 1 ve 2”yi seçin. Yayınevi,
+yıl ve ISBN yalnızca bir yayınevinin EPUB'u için önemlidir; geri kalan her şey boş kalabilir.</p>`},
+
+ {t:"Sürüm geçmişi ve ara kayıtlar",k:"sürüm;geçmiş;ara kayıt;geri al;geri yükle;önceki;geri dön",b:`
+<p>Siz yazarken program, içinde bulunduğunuz belgenin <b>ara kayıtlarını</b> tutar — geri
+dönebileceğiniz noktalar. Bunlar kaydetmekle aynı şey değildir: metniniz sürekli <nur-b>tarayıcıya</nur-b><nur-a>depoya</nur-a> gider
+ve hiçbir komut gerektirmez.</p>
+<p>Bir ara kayıt, <b>Dosya &rsaquo; Ara kayıtlar &rsaquo; Otomatik</b> altında ayarlanan aralıkla
+kendiliğinden alınır, ama yalnızca gerçekten bir şey değiştiğinde. <b>Ara kayıt al</b>
+(<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>) hemen bir tane alır — geri isteyebileceğiniz bir
+bölümü yeniden yazmadan önce yapmaya değer.</p>
+<p><b>Zaman makinesi</b>, <b>Dosya &rsaquo; Ara kayıtlar &rsaquo; Zaman makinesi</b> menüsünden ya da
+sağ üstteki saatten açılır: altta her ara kayıt için bir nokta bulunan bir zaman çizelgesi, sayfada da
+seçilen sürüm. Önceki sürüme göre yeni olan yeşille vurgulanır, çıkarılan kırmızıyla üstü çizilir.
+Çubuktaki dişli neyle karşılaştıracağınızı seçmenizi sağlar: önceki sürümle ya da şimdiki hâliyle — o
+zaman geri yüklemenin neyi geri getireceğini (yeşil) ve neyi kaybettireceğini (kırmızı) görürsünüz.
+Zaman çizelgesindeki büyük noktalar çok değişiklik demektir; günler altında işaretlidir. Ok tuşları
+sürümden sürüme geçer, <i>Oynat</i> metnin gözlerinizin önünde büyümesini sağlar. <i>Bu sürümü geri
+yükle</i> onu geçerli metnin yerine koyar; geçerli metin önce bir ara kayıt olur ve
+<kbd>Ctrl</kbd>+<kbd>Z</kbd> bunu geri alır.
+<kbd>Esc</kbd> geçerli metne döner. Tek bir cümleyi geri getirmek için onu eski sürümde seçip kopyalayın (<kbd>Ctrl</kbd>+<kbd>C</kbd>) — üstü çizili metin dışarıda kalır.</p>
+<p>Ne kadar geriye uzandıkları <b>Ayarlar &rsaquo; Ara kayıtlar</b> altında, bir saatten bir aya kadar ayarlanır; yeni olanlar sık kalır, eskiler seyreltilir. Belgenin yanında <nur-b>tarayıcıda</nur-b><nur-a>depoda</nur-a>
+dururlar; böylece bir yedeğin içinde birlikte taşınırlar — ama bir yedeğin yerini tutmazlar.
+Bir ara kayıt yazarken bir adım geri atmanıza yardım eder; bir yedek ise <nur-b>tarayıcının</nur-b><nur-a>bu bilgisayarın</nur-a>
+ortadan kalktığı gün içindir.</p>
+<p>Ayrıca bakın: <a data-goto="Yedekler">Yedekler</a>.</p>`},
+
+ {t:"Yedekler",k:"yedek;geri yükle;paket;her şeyi kaydet",b:`
+<p>Bir yedek, dışa aktarmanın aksine eksiksiz olarak geri okunabilir.</p>
+<p>Ayrıca bir <b>ara kayıttan</b> da farklı bir şeydir. Ara kayıt, bu belgenin kendi geçmişindeki bir
+noktadır ve <nur-b>tarayıcının içinde</nur-b><nur-a>programın deposunda</nur-a> tutulur. Yedek ise diskinizde her şeyi bir arada
+tutan bir dosyadır. Birincisi yazarken bir adım geri atmak içindir; ikincisi <nur-b>tarayıcının</nur-b><nur-a>bu bilgisayarın</nur-a>
+ortadan kalktığı gün içindir.</p>
+<p><b>Dosya &rsaquo; Her şeyi kaydet</b> bunların hepsini barındırır. İlk girişi —
+<i>Her şey: belgeler, notlar, sözlükçeler, ayarlar</i> — programın tüm durumunu tek bir dosyaya yazar.
+<b>Yedeği yükle</b> onu yeniden okur; tam bir yedek o anda bulunanların yerini alır ve önce sorar.</p>
+<p>İki kısmi yedek de sunulur: iğnelenmiş notlarıyla bu belge ve yalnızca notlar ve sözlükçeler.
+Kısmi yedekler mevcut olanın yerini almaz, ona eklenir.</p>
+<p>Köklü bir şey yapmadan önce bir yedek alın<nur-b>; başka bir adrese geçmeden önce de — tarayıcı
+deposunu her adres için ayrı tutar</nur-b>.</p>
+<p><b>Karşılığı aynı karttadır:</b> <b>Ayarlar &rsaquo; Kaydetme &rsaquo; Tüm verileri
+sil</b> belgeleri, notları, sözlükçeleri ve ayarları tek seferde kaldırır. İletişim kutusu önce tam bir
+yedek önerir — bu kaydetmeyi iptal ederseniz hiçbir şey silinmez. Kendiniz kaydettiğiniz dosyalar
+oldukları yerde kalır; yalnızca onlara olan bağlantı gider.<nur-a> Bu bilgisayarı başkasına vermeden
+önce yapmaya değer: programı kaldırmak metinlerinizi silmez.</nur-a></p>
+`},
+
+ {t:"Otomatik yedekleme",k:"otomatik yedekleme;google drive;dropbox;onedrive;bulut;eşitleme",b:`
+<p><b>Ayarlar &rsaquo; Kaydetme</b> altındaki üçüncü kart, programın tüm durumunu seçtiğiniz bir
+dosyaya, belirlediğiniz aralıkla kendiliğinden yazar.</p>
+<p><b>Bu dosyayı bir Google Drive, Dropbox veya OneDrive klasörüne koyarsanız, oradan otomatik olarak
+buluta taşınır.</b> Programın bir hesaba ya da bu hizmetlere erişime ihtiyacı yoktur; gerisini eşitleme
+istemcisi yapar. Bu her sağlayıcıyla çalışır.</p>
+<p>Dosyayı bir kez <b>Bir yedek dosyası seçin</b> ile seçin. Kart bundan sonra en son ne zaman yazdığını
+gösterir. <b>Şimdi yaz</b> hemen yazar.</p>
+<p>Hiçbir şey değişmediğinde hiçbir şey yazılmaz; böylece eşitlenen bir klasördeki dosyaya gereksiz yere
+dokunulmaz.</p>
+<nur-b><p>Bunun için Chrome veya Edge gerekir. Diğer tarayıcılar elle alınan yedeklerle sınırlıdır.</p></nur-b>`},
+
+ {t:"Görünüm",k:"tema;renk düzeni;görünüm;karanlık mod;daktilo kaydırma",b:`
+<p><b>Ayarlar &rsaquo; Genel &rsaquo; Renk düzeni</b>, canlı küçük önizlemelerle on sekiz düzen sunar —
+çok açık Azur ve Alabaster'dan Mürekkep, Camgöbeği, Kehribar ve Fosfor'a kadar; birkaçı ilk kelime
+işlemcilerin ekranlarından esinlenmiştir.</p>
+<p>Aynı yerde iki yazma davranışı bulunur:</p>
+<ul>
+<li><b>Daktilo kaydırma</b>, yazdığınız satırı aşağı kaymasına izin vermek yerine pencerenin ortasında
+tutar.</li>
+<li><b>Yazarken arayüzü gizle</b>, siz yazarken araç çubuklarını soldurur ve durduğunuzda geri getirir.
+Kapalı başlar.</li>
+</ul>`},
+
+ {t:"Diller",k:"dil;arayüz;yazım dili;çeviri",b:`
+<p><b>Ayarlar &rsaquo; Genel</b> altında iki dil ayrı ayrı ayarlanır:</p>
+<ul>
+<li><b>Arayüz</b> dili — menüler ve iletişim kutuları. Sekiz dil vardır: İngilizce, Almanca,
+Fransızca, İspanyolca, İtalyanca, Portekizce, Lehçe ve Türkçe.</li>
+<li><b>Yazım</b> dili — yazım denetimi, otomatik düzeltme ve tirelemenin kullandığı dil.</li>
+</ul>
+<p>Arayüz dilini değiştirmek, onun için bir sözlük varsa yazım dilini de birlikte değiştirir. Yalnızca
+yazım dilini değiştirmek menüleri olduğu gibi bırakır — bir dilde yazarken programın başka bir dilde
+ayarlı olmasını istediğinizde tam da istediğiniz budur.</p>
+<p>Bu yardım tüm arayüz dillerinde mevcuttur.</p>`}]},
+
+{b:"Başvuru",t:[
+ {t:"Klavye kısayolları",k:"kısayollar;tuşlar;klavye;kısayol tuşları",b:`
+<p>Program komutları <kbd>Alt</kbd>+<kbd>Shift</kbd> kullanır, çünkü düz <kbd>Ctrl</kbd>
+kombinasyonları büyük ölçüde<nur-b> tarayıcının kendisi tarafından</nur-b> kullanılmaktadır.<nur-b> Tarayıcının
+dokunmadığı</nur-b> düzenleme kısayolları bilinen tuşlarını korur.</p>
+<p class="hsec">Görünümler</p>
+<table class="hkeys">
+<tr><td><kbd>Alt</kbd>+<kbd>1</kbd> / <kbd>2</kbd> / <kbd>3</kbd></td><td>Yaz / Notlar / Sözlükçe</td></tr>
+<tr><td><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd></td><td>Odak modu (<kbd>Esc</kbd> çıkar)</td></tr>
+<tr><td><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd></td><td>Okuma görünümü</td></tr>
+<tr><td><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd></td><td>Baskı önizleme</td></tr>
+<tr><td><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd></td><td>Ana hat</td></tr>
+<tr><td><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd></td><td>Belge notu</td></tr>
+</table>
+<p class="hsec">Yazma</p>
+<table class="hkeys">
+<tr><td>{kz:fett} / {kz:kursiv} / {kz:unter}</td><td>Kalın / italik / altı çizili</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Y</kbd></td><td>Geri al / yinele</td></tr>
+<tr><td>{kz:alles}</td><td>Tümünü seç</td></tr>
+<tr><td>{kz:links} / {kz:mitte} /<nur-a> {kz:rechts} /</nur-a> {kz:blocksatz}</td><td>Sol / orta<nur-a> / sağ</nur-a> / iki yana yaslı</td></tr>
+<nur-a><tr><td>Satır aralığı tek / 1,5 / çift</td><td>{kz:zabEins} / {kz:zabAnderthalb} / {kz:zabZwei}</td></tr><tr><td>Paragraftan önce aralık açık/kapalı</td><td>{kz:abstVor}</td></tr></nur-a>
+<tr><td><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd> / <kbd>E</kbd> / <kbd>R</kbd></td><td>Sol / orta / sağ</td></tr>
+<tr><td><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Girinti artır / azalt (tablolarda: sonraki hücre)</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>Enter</kbd><br><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd></td><td>Sayfa sonu</td></tr>
+<tr><td>{kz:link}<br><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>K</kbd></td><td>Bağlantı ekle veya düzenle</td></tr>
+<tr><td><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>I</kbd></td><td>İçindekiler tablosu</td></tr>
+</table>
+<p class="hsec">Belgeler ve notlar</p>
+<table class="hkeys">
+<tr><td><nur-a>{kz:neuDok}<br></nur-a><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd></td><td>Yeni belge</td></tr>
+<tr><td>{kz:dateiAuf}</td><td>Dosyayı aç</td></tr>
+<nur-a><tr><td><kbd>Ctrl</kbd>+<kbd>W</kbd></td><td>Belgeyi kapat</td></tr></nur-a>
+<tr><td><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd></td><td>Yeni not</td></tr>
+<tr><td><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd></td><td>Seçime bir not iğnele</td></tr>
+<tr><td><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd></td><td>Sözlükçede bak</td></tr>
+<tr><td>{kz:speichern}</td><td>Kaydet (belgenin dosyasına)</td></tr>
+<tr><td><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd></td><td>Ara kayıt al</td></tr>
+</table>
+<p class="hsec">Bulma ve görüntüleme</p>
+<table class="hkeys">
+<tr><td>{kz:suchen} / {kz:ersetzen}<br><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> / <kbd>H</kbd></td><td>Bul / değiştir</td></tr>
+<tr><td><kbd>F7</kbd></td><td>Yazım denetimi</td></tr>
+<tr><td><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd></td><td>Komut paleti</td></tr>
+<tr><td><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>+</kbd> / <kbd>−</kbd> / <kbd>0</kbd></td><td>Yakınlaştır / uzaklaştır / genişliğe sığdır</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>P</kbd></td><td>Yazdır</td></tr>
+<tr><td><kbd>/</kbd></td><td>Boş bir paragrafta ekleme menüsü</td></tr>
+</table>`},
+
+ {t:"Komut paleti ve / menüsü",k:"komut paleti;eğik çizgi menüsü;komutlar;hızlı",b:`
+<p>Menülerde aramadan bir komuta ulaşmanın iki yolu.</p>
+<p><b>Komut paleti</b> (<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>) programın yapabildiği her şeyi
+listeler. Daraltmak için birkaç harf yazın ve <kbd>Enter</kbd> tuşuna basın. Renk düzenlerini ve
+sözlükçe terimlerinizin ilklerini de eklemeye hazır olarak listeler.</p>
+<p><b>/ menüsü</b> boş bir paragrafın başında çalışır. <code>/</code> yazın; eklemeye değer şeylerin
+kısa bir listesi belirir — başlıklar, listeler, tablo, resim, bağlantı, dipnot, sayfa sonu, bugünün
+tarihi. Ok tuşları seçer, <kbd>Enter</kbd> ekler, <kbd>Esc</kbd> kapatır.</p>`},
+
+ {t:"Bir şeyler ters gittiğinde",k:"sorunlar;sorun giderme;kaydedilmedi;depo dolu;eksik",b:`
+<p class="hsec">Durum çubuğunda kırmızıyla "Kaydedilmedi" yazıyor</p>
+<p><nur-b>Tarayıcı, genellikle deposu dolduğu için, artık hiçbir şey saklamayı reddediyor</nur-b><nur-a>Depo, genellikle dolduğu için, artık hiçbir şey almayı reddediyor</nur-a> —
+gömülü resimler onu hızla doldurur. Artık hiçbir şey yazılmıyor. Hemen bir yedek alın, sonra büyük
+resimleri ya da eski belgeleri kaldırın.</p>
+<nur-b><p class="hsec">Yazım denetimi başlamıyor</p>
+<p>Sözlüklerinin getirilmesi gerekir; dosya çift tıklanarak açıldığında bu mümkün değildir. Programı
+bir web adresinden ya da yerel bir sunucudan sunun.</p></nur-b>
+<p class="hsec">Belgelerim kayboldu</p>
+<nur-b><p>Depo her adres için ayrı tutulur. Programı farklı bir adresten — ya da farklı bir tarayıcıdan
+veya gizli bir pencereden — açmak kaybolmuş değil boş bir program gösterir. Kullandığınız adrese geri
+dönün ya da bir yedek yükleyin.</p></nur-b><nur-a><p>Depo, programa ve bu bilgisayardaki hesabınıza aittir. İkinci bir kurulum
+ya da farklı bir hesap bu yüzden kaybolmuş değil boş bir program gösterir. Çalışmanızı yanınıza almak
+için orada bir yedek yükleyin.</p></nur-a>
+<nur-b><p class="hsec">"Bir dosyaya bağla" menüde yok</p>
+<p>Gerçek dosyaları okuyup yazmak için Chrome veya Edge gerekir. Diğer tarayıcılarda bunun yerine
+<b>Yedek oluştur</b> ve <b>Yedeği yükle</b> kullanın.</p></nur-b>`}]}
 ]
 };
 
 /* Zustand des Hilfefensters: offene Bücher, gewähltes Thema, Reiter, Suchtext */
 let helpTab="contents",helpOpen={},helpTopic=null,helpQuery="";
-const HELPSPRACHEN=["en","de","es","pt","fr","pl","it"];
+const HELPSPRACHEN=["en","de","es","pt","fr","pl","it","tr"];
 function helpSprache(){return HELPSPRACHEN.includes(S.settings.uiLang)?S.settings.uiLang:"en"}
 function helpBooks(){return HELPTEXTE[helpSprache()]}
 /* Wird eine andere Sprache angezeigt als die der Oberfläche, gehört das gesagt */
@@ -38423,12 +39058,12 @@ function helpZeige(titel){
    damit "Footnotes" bei der Eingabe "foot" oben steht und nicht hinter einem
    Thema, das das Wort nur beiläufig erwähnt. */
 function helpSuche(q){
-  q=q.trim().toLowerCase();if(!q)return[];
+  q=suchKlein(q.trim());if(!q)return[];
   const worte=q.split(/\s+/);
   return helpAlleThemen().map(t=>{
-    const titel=t.t.toLowerCase();
+    const titel=suchKlein(t.t);
     const roh=t.b.replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();
-    const text=roh.toLowerCase(),schlag=t.k.toLowerCase();
+    const text=suchKlein(roh),schlag=suchKlein(t.k);
     let p=0;
     worte.forEach(w=>{
       if(titel.includes(w))p+=10;
@@ -38456,10 +39091,10 @@ function helpMalen(){
   } else if(helpTab==="index"){
     const eintraege=[];
     helpAlleThemen().forEach(t=>t.k.split(";").forEach(w=>{
-      w=w.trim();if(w)eintraege.push({w:w.charAt(0).toUpperCase()+w.slice(1),t:t.t})}));
+      w=w.trim();if(w)eintraege.push({w:w.charAt(0).toLocaleUpperCase(helpSprache())+w.slice(1),t:t.t})}));
     eintraege.sort((a,b)=>a.w.localeCompare(b.w,helpSprache()));
-    const f=helpQuery.trim().toLowerCase();
-    const zeig=f?eintraege.filter(e=>e.w.toLowerCase().includes(f)):eintraege;
+    const f=suchKlein(helpQuery.trim());
+    const zeig=f?eintraege.filter(e=>suchKlein(e.w).includes(f)):eintraege;
     nav.innerHTML=`<input type="text" id="helpIdxQ" class="hsearch" placeholder="${esc(tr("Erste Buchstaben eingeben"))}" value="${esc(helpQuery)}" autocomplete="off">`+
       (zeig.length?zeig.map(e=>`<div class="hidx" data-htopic="${esc(e.t)}"><span>${esc(e.w)}</span><i>${esc(e.t)}</i></div>`).join("")
                   :`<div class="hleer">${esc(tr("Kein Eintrag passt dazu."))}</div>`);
