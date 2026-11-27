@@ -30,9 +30,10 @@ const out = path.resolve(here, "..", "app");
 
 const LINUX = process.argv.includes("--linux");
 /* Sprachen, deren Wörterbuch mit ins Paket darf */
+/* Türkisch (38 MB) bleibt überall draußen und wird wie Deutsch nachgeladen */
 const BUNDLED_DICTS = ["en", "es", "fr", "it", "pl", "pt", ...(LINUX ? ["de"] : [])];
 /* Nicht gebündelt, wird zur Laufzeit geholt */
-const REMOTE_DICTS = LINUX ? [] : ["de"];
+const REMOTE_DICTS = LINUX ? ["tr"] : ["de", "tr"];
 
 await rm(out, { recursive: true, force: true });
 await mkdir(path.join(out, "dict"), { recursive: true });

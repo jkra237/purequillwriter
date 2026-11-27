@@ -3003,6 +3003,7 @@ en:{
   "Rahmen":"Borders",
   "Ausrichtung in der Zelle":"Alignment in cell",
   "Spaltenbreite":"Column width",
+  "Türkisch":"Turkish",
   "Zeilen- und Seitenumbruch":"Line and Page Breaks",
   "Keine Silbentrennung":"Don't hyphenate",
   "Silbentrennung: Trennregeln für diese Sprache nicht gefunden":"Hyphenation: no hyphenation rules found for this language",
@@ -4124,6 +4125,7 @@ fr:{
   "Rahmen":"Bordures",
   "Ausrichtung in der Zelle":"Alignement dans la cellule",
   "Spaltenbreite":"Largeur des colonnes",
+  "Türkisch":"Turc",
   "Zeilen- und Seitenumbruch":"Enchaînements",
   "Keine Silbentrennung":"Pas de coupure de mots",
   "Silbentrennung: Trennregeln für diese Sprache nicht gefunden":"Coupure des mots : règles introuvables pour cette langue",
@@ -5245,6 +5247,7 @@ es:{
   "Rahmen":"Bordes",
   "Ausrichtung in der Zelle":"Alineación en la celda",
   "Spaltenbreite":"Ancho de columna",
+  "Türkisch":"Turco",
   "Zeilen- und Seitenumbruch":"Líneas y saltos de página",
   "Keine Silbentrennung":"No dividir con guiones",
   "Silbentrennung: Trennregeln für diese Sprache nicht gefunden":"Separación silábica: no se encontraron reglas para este idioma",
@@ -6366,6 +6369,7 @@ pt:{
   "Rahmen":"Bordas",
   "Ausrichtung in der Zelle":"Alinhamento na célula",
   "Spaltenbreite":"Largura da coluna",
+  "Türkisch":"Turco",
   "Zeilen- und Seitenumbruch":"Quebras de linha e de página",
   "Keine Silbentrennung":"Não hifenizar",
   "Silbentrennung: Trennregeln für diese Sprache nicht gefunden":"Hifenização: regras não encontradas para este idioma",
@@ -7487,6 +7491,7 @@ pl:{
   "Rahmen":"Obramowanie",
   "Ausrichtung in der Zelle":"Wyrównanie w komórce",
   "Spaltenbreite":"Szerokość kolumn",
+  "Türkisch":"Turecki",
   "Zeilen- und Seitenumbruch":"Podziały wiersza i strony",
   "Keine Silbentrennung":"Nie dziel wyrazów",
   "Silbentrennung: Trennregeln für diese Sprache nicht gefunden":"Dzielenie wyrazów: nie znaleziono reguł dla tego języka",
@@ -8608,6 +8613,7 @@ it:{
   "Rahmen":"Bordi",
   "Ausrichtung in der Zelle":"Allineamento nella cella",
   "Spaltenbreite":"Larghezza colonne",
+  "Türkisch":"Turco",
   "Zeilen- und Seitenumbruch":"Distribuzione testo",
   "Keine Silbentrennung":"Non sillabare",
   "Silbentrennung: Trennregeln für diese Sprache nicht gefunden":"Sillabazione: regole non trovate per questa lingua",
@@ -10150,7 +10156,7 @@ function systemUiLang(){
 const SYS_LANG=systemUiLang();
 /* Prüfsprachen als schlichtes Literal — SPELL_LANGS steht weiter unten und ist
    hier noch in der temporalen Totzone (siehe langAngeglichen weiter unten). */
-const SYS_SPELL_LANGS=["de","en","fr","es","it","pt","pl"];
+const SYS_SPELL_LANGS=["de","en","fr","es","it","pt","pl","tr"];
 /* Einstellungen beim allerersten Start — und nach „Auf Werkszustand
    zurücksetzen“. Was hier fehlt, ergänzen die Migrationen unten. */
 function standardEinstellungen(){return{font:WORD_VORGABE.font,size:WORD_VORGABE.size,lh:WORD_VORGABE.lh,autosave:true,interval:30,
@@ -27492,7 +27498,7 @@ function footnoteListHtml(d,cls){
    nehmen sie einfach heraus. Der Absatz mit der Schreibmarke bleibt
    ungetrennt — dort bräuchte die Pfeiltaste an jeder Trennstelle einen Druck
    mehr, und die Rücktaste löschte zuerst das unsichtbare Zeichen (gemessen). */
-const SILBEN={},SILBEN_MIN={de:[2,2],en:[2,3],fr:[2,3],es:[2,2],it:[2,2],pl:[2,2],pt:[2,3]};
+const SILBEN={},SILBEN_MIN={de:[2,2],en:[2,3],fr:[2,3],es:[2,2],it:[2,2],pl:[2,2],pt:[2,3],tr:[2,2]};
 const SILBEN_EINHEIT="p,li,blockquote,td,th";
 /* dict/hyph-<sprache>.txt: die Muster, danach wahlweise „%HYP“ und die
    Ausnahmeliste der Sprache („as-so-ciate“), die vor den Mustern gilt */
@@ -27533,10 +27539,13 @@ function silbenFuerDruck(){
   setTimeout(()=>silbenPlanen(true),1500);
 }
 /* Liang: an den Stellen mit ungerader Höchstzahl darf getrennt werden */
+/* Türkisch kennt I/ı und İ/i — toLowerCase machte aus „IŞIK“ „işik“ */
+const silbenKlein=w=>(S.settings.lang==="tr"?w.toLocaleLowerCase("tr"):w.toLowerCase());
 function silbenStellen(wort,mu,[lm,rm]){
-  const ausnahme=mu.aus.get(wort.toLowerCase());
+  const klein=silbenKlein(wort);
+  const ausnahme=mu.aus.get(klein);
   if(ausnahme)return ausnahme.filter(i=>i>=lm&&i<=wort.length-rm);
-  const s="."+wort.toLowerCase()+".",n=s.length,pk=new Array(n+1).fill(0);
+  const s="."+klein+".",n=s.length,pk=new Array(n+1).fill(0);
   for(let i=0;i<n;i++)for(let j=i+1;j<=Math.min(n,i+mu.max);j++){
     const p=mu.m.get(s.slice(i,j));
     if(p)for(let k=0;k<p.length;k++)if(p[k]>pk[i+k])pk[i+k]=p[k];
@@ -27560,7 +27569,7 @@ function silbenEinheit(b,mu,min){
     const tx=t.data;if(tx.length<5)continue;
     const re=/\p{L}{5,}/gu,teile=[];let m,last=0;
     while(m=re.exec(tx)){
-      const wort=m[0];if(wort.toLowerCase().length!==wort.length)continue;
+      const wort=m[0];if(silbenKlein(wort).length!==wort.length)continue;
       for(const s of silbenStellen(wort,mu,min)){teile.push(tx.slice(last,m.index+s),null);last=m.index+s}
     }
     if(!teile.length)continue;
@@ -28225,7 +28234,9 @@ function bindOutlineDrag(){
    Geladen wird erst beim ersten Prüfen: die Wörterbücher wiegen je nach
    Sprache 0,5 bis 4,5 MB und haben im Startweg der App nichts verloren. */
 const SPELL_LANGS=[["de","Deutsch"],["en","Englisch"],["fr","Französisch"],
-                   ["es","Spanisch"],["it","Italienisch"],["pt","Portugiesisch"],["pl","Polnisch"]];
+                   ["es","Spanisch"],["it","Italienisch"],["pt","Portugiesisch"],["pl","Polnisch"],
+                   /* seit 2026-11-27: Wörterbuch wie das deutsche nachgeladen (38 MB, nicht im Paket) */
+                   ["tr","Türkisch"]];
 /* Nicht jede Oberflächensprache hat ein Rechtschreib-Wörterbuch. Die Kopplung
    unten darf die Prüfsprache dann nicht auf einen Code stellen, für den es
    gar kein dict/*.aff gibt. */
@@ -28282,6 +28293,7 @@ function spParseAff(text){
       case "COMPOUNDBEGIN":A.compoundBegin=one(p[1]);break;
       case "COMPOUNDMIDDLE":A.compoundMiddle=one(p[1]);break;
       case "COMPOUNDEND":A.compoundEnd=one(p[1]);break;
+      case "LANG":A.lang=String(p[1]||"").slice(0,2).toLowerCase();break;
       case "COMPOUNDFLAG":A.compoundFlag=one(p[1]);break;
       case "COMPOUNDPERMITFLAG":A.compoundPermit=one(p[1]);break;
       case "COMPOUNDMIN":A.compoundMin=Math.max(1,parseInt(p[1],10)||3);break;
@@ -28345,6 +28357,12 @@ function spFold(s){
           .replace(/[łøđßæœþð]/g,c=>SP_FOLD[c]||c);
 }
 function spMake(A,words,idx){
+  /* Türkisch kennt I/ı und İ/i: toLowerCase machte aus „İstanbul“ ein i mit
+     Extrapunkt und aus „IŞIK“ „işik“ — beides fand das Wörterbuch nicht
+     (gemessen 2026-11-27). Darum Groß/Klein nach der Sprache der .aff;
+     „en“ ist die gewöhnliche Abbildung, für alle anderen Sprachen also wie
+     bisher. */
+  const SP_LOC=A.lang==="tr"||A.lang==="az"?A.lang:"en";
   const mode=A.flagMode,memo=new Map(),user=new Set();
   const isBad=f=>spHasFlag(f,A.forbidden,mode);
   const onlyComp=f=>spHasFlag(f,A.onlyInCompound,mode);
@@ -28434,7 +28452,7 @@ function spMake(A,words,idx){
     const want=pos==="begin"?A.compoundBegin:pos==="middle"?A.compoundMiddle:A.compoundEnd;
     const cands=[part];
     /* Im Wortinneren stehen deutsche Nomen klein, im Wörterbuch groß */
-    if(part[0]&&part[0]!==part[0].toUpperCase())cands.push(part[0].toUpperCase()+part.slice(1));
+    if(part[0]&&part[0]!==part[0].toLocaleUpperCase(SP_LOC))cands.push(part[0].toLocaleUpperCase(SP_LOC)+part.slice(1));
     for(const c of cands){
       const fl=analyze(c,true);
       if(fl===null||!fl.length)continue;
@@ -28469,7 +28487,7 @@ function spMake(A,words,idx){
   function plainCompound(word){
     const min=Math.max(3,A.compoundMin);
     if(word.length<min*2)return false;
-    const dictOk=w=>directOk(w)||directOk(w[0].toUpperCase()+w.slice(1));
+    const dictOk=w=>directOk(w)||directOk(w[0].toLocaleUpperCase(SP_LOC)+w.slice(1));
     for(let i=min;i<=word.length-min;i++){
       const tail=word.slice(i);
       if(!dictOk(tail))continue;
@@ -28484,9 +28502,9 @@ function spMake(A,words,idx){
   }
   function iconv(s){for(const [a,b] of A.iconv)if(s.indexOf(a)>=0)s=s.split(a).join(b);return s}
   function caseOf(w){
-    if(w===w.toLowerCase())return "lower";
-    if(w===w.toUpperCase()&&w.length>1)return "upper";
-    if(w[0]===w[0].toUpperCase()&&w.slice(1)===w.slice(1).toLowerCase())return "title";
+    if(w===w.toLocaleLowerCase(SP_LOC))return "lower";
+    if(w===w.toLocaleUpperCase(SP_LOC)&&w.length>1)return "upper";
+    if(w[0]===w[0].toLocaleUpperCase(SP_LOC)&&w.slice(1)===w.slice(1).toLocaleLowerCase(SP_LOC))return "title";
     return "mixed";
   }
   const plain=w=>{const fl=analyze(w,false);return fl!==null&&fl.length>0};
@@ -28495,8 +28513,8 @@ function spMake(A,words,idx){
     if(plain(word))return true;
     const c=caseOf(word);
     if(c==="title"||c==="upper"){
-      if(plain(word.toLowerCase()))return true;
-      if(c==="upper"&&plain(word[0]+word.slice(1).toLowerCase()))return true;
+      if(plain(word.toLocaleLowerCase(SP_LOC)))return true;
+      if(c==="upper"&&plain(word[0]+word.slice(1).toLocaleLowerCase(SP_LOC)))return true;
     }
     return false;
   }
@@ -28505,7 +28523,7 @@ function spMake(A,words,idx){
     if(compoundOk(word,0))return true;
     if(plainCompound(word))return true;
     const c=caseOf(word);
-    if((c==="title"||c==="upper")&&compoundOk(word.toLowerCase(),0))return true;
+    if((c==="title"||c==="upper")&&compoundOk(word.toLocaleLowerCase(SP_LOC),0))return true;
     return false;
   }
   function check(raw){
@@ -28514,7 +28532,7 @@ function spMake(A,words,idx){
     if(!word)return true;
     if(memo.has(word))return memo.get(word);
     let ok;
-    if(user.has(word)||user.has(word.toLowerCase()))ok=true;
+    if(user.has(word)||user.has(word.toLocaleLowerCase(SP_LOC)))ok=true;
     else if(/\d/.test(word))ok=true;                    /* Zahlen prüft niemand */
     else{
       ok=checkOne(word);
@@ -28549,7 +28567,7 @@ function spMake(A,words,idx){
     foldIdx=new Map();
     for(const w of words.keys()){
       const f=spFold(w);
-      if(f===w.toLowerCase())continue;
+      if(f===w.toLocaleLowerCase(SP_LOC))continue;
       let a=foldIdx.get(f);
       if(!a){a=[];foldIdx.set(f,a)}
       if(a.length<6)a.push(w);
@@ -28586,8 +28604,8 @@ function spMake(A,words,idx){
        immer die Ersetzungstabelle, und die rät phonetisch (f/ph, i/y) — sie
        darf eine schlichte Ein-Zeichen-Korrektur nicht überholen. */
     fromFold(word,0);                                        /* nur falsch akzentuiert */
-    take(word[0].toUpperCase()+word.slice(1),0);             /* nur groß/klein daneben */
-    take(word.toLowerCase(),0);
+    take(word[0].toLocaleUpperCase(SP_LOC)+word.slice(1),0);             /* nur groß/klein daneben */
+    take(word.toLocaleLowerCase(SP_LOC),0);
     for(let i=0;i<word.length-1;i++)                         /* zwei Zeichen vertauscht */
       take(word.slice(0,i)+word[i+1]+word[i]+word.slice(i+2),1);
     /* Fehlender Apostroph: „doesnt“ meint „doesn't“, „lheure“ „l'heure“.
@@ -28630,7 +28648,7 @@ function spMake(A,words,idx){
     const alpha=Array.from(new Set(Array.from(A.tryChars||"").filter(c=>/\p{L}/u.test(c))));
     /* Mitten im Wort steht kein Großbuchstabe — „HaustEuer“ tippt niemand. Am
        Wortanfang bleibt das ganze Alphabet (aus „aus“ wird „Haus“). */
-    const klein=alpha.filter(c=>c===c.toLowerCase());
+    const klein=alpha.filter(c=>c===c.toLocaleLowerCase(SP_LOC));
     const alphaAt=i=>i===0?alpha:klein;
     for(let i=0;i<word.length;i++)take(word.slice(0,i)+word.slice(i+1),2);          /* Zeichen zuviel */
     for(let i=0;i<=word.length;i++)for(const ch of alphaAt(i))                       /* Zeichen fehlt */
@@ -28646,14 +28664,14 @@ function spMake(A,words,idx){
     /* Den Wortanfang vertippt man selten. Wer „Tipfehler“ schreibt, meint eher
        „Tippfehler“ als „Typfehler“ — beides ist ein Zeichen daneben, aber nur
        das erste teilt den Anfang. Vier Zeichen reichen als Nachweis dafür. */
-    const lw=word.toLowerCase();
-    const pref=s=>{const t=s.toLowerCase();let i=0;while(i<t.length&&i<lw.length&&t[i]===lw[i])i++;return i};
+    const lw=word.toLocaleLowerCase(SP_LOC);
+    const pref=s=>{const t=s.toLocaleLowerCase(SP_LOC);let i=0;while(i<t.length&&i<lw.length&&t[i]===lw[i])i++;return i};
     const rk=s=>s[1]-Math.min(pref(s[0]),4)*0.5;
     scored.sort((x,y)=>rk(x)-rk(y)
       ||Math.abs(x[0].length-word.length)-Math.abs(y[0].length-word.length)
       ||x[0].localeCompare(y[0]));
     let out=scored.map(s=>s[0]);
-    if(isTitle)out=out.map(s=>s[0]===s[0].toUpperCase()?s:s[0].toUpperCase()+s.slice(1));
+    if(isTitle)out=out.map(s=>s[0]===s[0].toLocaleUpperCase(SP_LOC)?s:s[0].toLocaleUpperCase(SP_LOC)+s.slice(1));
     return Array.from(new Set(out)).slice(0,limit||7);
   }
   /* Der Stamm hinter einer flektierten Form. Die Maschinerie dafuer gab es
@@ -28707,8 +28725,8 @@ function spMake(A,words,idx){
     const word=iconv(String(raw||"").trim());
     if(!word)return null;
     if(stemMemo.has(word))return stemMemo.get(word);
-    const klein=word.toLowerCase();
-    const gross=word.charAt(0).toUpperCase()+word.slice(1).toLowerCase();
+    const klein=word.toLocaleLowerCase(SP_LOC);
+    const gross=word.charAt(0).toLocaleUpperCase(SP_LOC)+word.slice(1).toLocaleLowerCase(SP_LOC);
     let akt=null;
     for(const w of [word,klein,gross]){
       const s=stemStep(w,3);
@@ -29674,8 +29692,8 @@ function cleanDialog(){
    wie im Duden. Französisch und Spanisch nutzen Guillemets; für Portugiesisch
    ist «» in Portugal üblich, "" in Brasilien - ohne Ortsangabe fällt die Wahl
    auf "", wie es digital inzwischen auch dort verbreitet ist. */
-const AC_DQOPEN={de:"„",pl:"„",en:"“",fr:"«",es:"«",pt:"“"};
-const AC_DQCLOSE={de:"“",pl:"”",en:"”",fr:"»",es:"»",pt:"”"};
+const AC_DQOPEN={de:"„",pl:"„",en:"“",fr:"«",es:"«",pt:"“",tr:"“"};
+const AC_DQCLOSE={de:"“",pl:"”",en:"”",fr:"»",es:"»",pt:"”",tr:"”"};
 /* Einfache Anführungszeichen schließen überall mit U+2019 - demselben
    Zeichen, das ein Apostroph in „geht's" oder „l'heure" braucht. Eine
    Unterscheidung „schließt ein Zitat" von „ist ein Apostroph" bräuchte mehr
@@ -29684,7 +29702,7 @@ const AC_DQCLOSE={de:"“",pl:"”",en:"”",fr:"»",es:"»",pt:"”"};
    Apostroph - für Deutsch technisch nicht ganz Duden-treu (der schließt
    verschachtelte Zitate mit U+2018), aber die richtige Wahl für den weit
    häufigeren Fall. */
-const AC_SQOPEN={de:"‚",pl:"‚",en:"‘",fr:"‘",es:"‘",pt:"‘"};
+const AC_SQOPEN={de:"‚",pl:"‚",en:"‘",fr:"‘",es:"‘",pt:"‘",tr:"‘"};
 const AC_SQCLOSE="’";
 
 /* Nächstgelegener Block, in dem der Kontext gilt - dieselbe Auswahl wie beim
@@ -37380,13 +37398,14 @@ document.addEventListener("click",e=>{if(e.target.closest("[data-tour]")){e.prev
    das Werk begleitet. dictText() sichert ihn jetzt mit, und hier steht, was
    welche Sprache traegt. */
 const DICT_LIZENZEN=[
-  ["Deutsch",       "igerman98 · GPL 2/3",              true],
+  ["Deutsch",       "igerman98 · GPL 2/3",              "de"],
   ["Englisch",      "SCOWL · BSD",                      false],
   ["Französisch",   "MPL 2.0",                          false],
   ["Spanisch",      "GPL 3 · LGPL 3 · MPL 1.1",         false],
   ["Italienisch",   "Morph-it! · CC BY-SA 2.0",         false],
   ["Polnisch",      "GPL · LGPL · MPL · CC BY-SA",      false],
   ["Portugiesisch", "LGPL 3",                           false],
+  ["Türkisch",      "TDD · MPL 2.0",                    "tr"],
 ];
 function aboutDialog(){
   const d=PQWD();
@@ -37409,7 +37428,7 @@ function aboutDialog(){
     </div>
     <div class="setsec">${tr("Wörterbücher")}</div>
     <table class="hkeys" style="margin-bottom:8px">${DICT_LIZENZEN.map(([spr,liz,mitLink])=>
-      `<tr><td>${tr(spr)}</td><td>${esc(liz)}${mitLink?" · "+link(DICT_REMOTE[0]+"de.LICENSE.txt",tr("Lizenztext")):""}</td></tr>`).join("")}</table>
+      `<tr><td>${tr(spr)}</td><td>${esc(liz)}${mitLink?" · "+link(DICT_REMOTE[0]+mitLink+".LICENSE.txt",tr("Lizenztext")):""}</td></tr>`).join("")}</table>
     <p class="fmttip" style="margin:0 0 12px">${tr("Die vollständigen Lizenztexte gehören zum Lieferumfang; der deutsche wird zusammen mit seinem Wörterbuch geladen.")}</p>
     <div class="setsec">${tr("Mods")} · ${tr("Schreibmaschine")}</div>
     <table class="hkeys" style="margin-bottom:12px">

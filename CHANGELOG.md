@@ -89,7 +89,25 @@ immer genau einen Commit, der sie anfasst.
   `werkzeuge/pruefen/silben-absatz.cjs`; echtes Word meldet den Absatz als
   „nicht trennen“, LibreOffice trennt ihn in ODT, DOCX und RTF nicht.
 
+- **Türkisch als Prüfsprache** (Tom, 2026-11-27; Oberfläche und Hilfe
+  folgen): Rechtschreibung mit dem Wörterbuch aus LibreOffice (TDD, MPL 2.0,
+  `dict/tr.*`, 38 MB) — **nicht im Paket**, wie das deutsche beim ersten
+  Prüfen einmal von suvantra.eu/dict/ geholt und behalten (der Server packt
+  es mit Brotli). Gemessen mit `werkzeuge/pruefen/woerterbuch-messen.cjs`:
+  0,35–0,42 s Aufbau, 107 MB Speicher, 2.360 Wörter in 0,02 s, Vorschläge
+  ~1,3 s je Fehler. Silbentrennung Türkisch (`dict/hyph-tr.txt`, LPPL).
+  Anführungszeichen “ ” wie im Englischen. **Groß/Klein nach der Sprache
+  des Wörterbuchs** (`LANG` in der .aff, `SP_LOC` in `spMake`): mit der
+  allgemeinen Regel wurde aus „İstanbul“ ein i mit Extrapunkt und aus
+  „IŞIK“ „işik“ — beides galt als Fehler. Für die übrigen Sprachen
+  unverändert (de/pl nachgemessen). Das Wörterbuch ist aus Textsammlungen
+  gewonnen und kennt vereinzelt Tippfehler als Wort („bilgisyar“).
+
 ### Nebenbei gefunden, noch nicht behoben
+
+- **Polnisch: „ciekway“ gilt als richtig**, erster Vorschlag „Ciekway“
+  (gemessen 2026-11-27 mit `woerterbuch-messen.cjs`) — sieht nach der
+  Großschreib-Behandlung der Engine aus, nicht nach dem Wörterbuch.
 
 - **Portugiesisch gemischt**: Die Oberfläche ist überwiegend brasilianisch
   („Salvar tudo“, „você“, „arquivo“), einzelne ältere Einträge sind
