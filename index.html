@@ -3003,6 +3003,12 @@ en:{
   "Rahmen":"Borders",
   "Ausrichtung in der Zelle":"Alignment in cell",
   "Spaltenbreite":"Column width",
+  "Zeilen- und Seitenumbruch":"Line and Page Breaks",
+  "Keine Silbentrennung":"Don't hyphenate",
+  "Silbentrennung: Trennregeln für diese Sprache nicht gefunden":"Hyphenation: no hyphenation rules found for this language",
+  "Silbentrennung":"Hyphenation",
+  "Silbentrennung an":"Hyphenation on",
+  "Silbentrennung aus":"Hyphenation off",
   "Ein Dokument mit Bildern konnte nicht geladen werden — bitte die Seite neu laden.":"A document with images could not be loaded — please reload the page.",
   "Spalte":"Column",
   "Sortieren":"Sort",
@@ -4118,6 +4124,12 @@ fr:{
   "Rahmen":"Bordures",
   "Ausrichtung in der Zelle":"Alignement dans la cellule",
   "Spaltenbreite":"Largeur des colonnes",
+  "Zeilen- und Seitenumbruch":"Enchaînements",
+  "Keine Silbentrennung":"Pas de coupure de mots",
+  "Silbentrennung: Trennregeln für diese Sprache nicht gefunden":"Coupure des mots : règles introuvables pour cette langue",
+  "Silbentrennung":"Coupure des mots",
+  "Silbentrennung an":"Coupure des mots activée",
+  "Silbentrennung aus":"Coupure des mots désactivée",
   "Ein Dokument mit Bildern konnte nicht geladen werden — bitte die Seite neu laden.":"Un document contenant des images n’a pas pu être chargé — veuillez recharger la page.",
   "Spalte":"Colonne",
   "Sortieren":"Trier",
@@ -5233,6 +5245,12 @@ es:{
   "Rahmen":"Bordes",
   "Ausrichtung in der Zelle":"Alineación en la celda",
   "Spaltenbreite":"Ancho de columna",
+  "Zeilen- und Seitenumbruch":"Líneas y saltos de página",
+  "Keine Silbentrennung":"No dividir con guiones",
+  "Silbentrennung: Trennregeln für diese Sprache nicht gefunden":"Separación silábica: no se encontraron reglas para este idioma",
+  "Silbentrennung":"Separación silábica",
+  "Silbentrennung an":"Separación silábica activada",
+  "Silbentrennung aus":"Separación silábica desactivada",
   "Ein Dokument mit Bildern konnte nicht geladen werden — bitte die Seite neu laden.":"No se pudo cargar un documento con imágenes; vuelve a cargar la página.",
   "Spalte":"Columna",
   "Sortieren":"Ordenar",
@@ -6348,6 +6366,12 @@ pt:{
   "Rahmen":"Bordas",
   "Ausrichtung in der Zelle":"Alinhamento na célula",
   "Spaltenbreite":"Largura da coluna",
+  "Zeilen- und Seitenumbruch":"Quebras de linha e de página",
+  "Keine Silbentrennung":"Não hifenizar",
+  "Silbentrennung: Trennregeln für diese Sprache nicht gefunden":"Hifenização: regras não encontradas para este idioma",
+  "Silbentrennung":"Hifenização",
+  "Silbentrennung an":"Hifenização ativada",
+  "Silbentrennung aus":"Hifenização desativada",
   "Ein Dokument mit Bildern konnte nicht geladen werden — bitte die Seite neu laden.":"Não foi possível carregar um documento com imagens — recarregue a página.",
   "Spalte":"Coluna",
   "Sortieren":"Classificar",
@@ -7463,6 +7487,12 @@ pl:{
   "Rahmen":"Obramowanie",
   "Ausrichtung in der Zelle":"Wyrównanie w komórce",
   "Spaltenbreite":"Szerokość kolumn",
+  "Zeilen- und Seitenumbruch":"Podziały wiersza i strony",
+  "Keine Silbentrennung":"Nie dziel wyrazów",
+  "Silbentrennung: Trennregeln für diese Sprache nicht gefunden":"Dzielenie wyrazów: nie znaleziono reguł dla tego języka",
+  "Silbentrennung":"Dzielenie wyrazów",
+  "Silbentrennung an":"Dzielenie wyrazów włączone",
+  "Silbentrennung aus":"Dzielenie wyrazów wyłączone",
   "Ein Dokument mit Bildern konnte nicht geladen werden — bitte die Seite neu laden.":"Nie udało się wczytać dokumentu z obrazami — odśwież stronę.",
   "Spalte":"Kolumna",
   "Sortieren":"Sortuj",
@@ -8578,6 +8608,12 @@ it:{
   "Rahmen":"Bordi",
   "Ausrichtung in der Zelle":"Allineamento nella cella",
   "Spaltenbreite":"Larghezza colonne",
+  "Zeilen- und Seitenumbruch":"Distribuzione testo",
+  "Keine Silbentrennung":"Non sillabare",
+  "Silbentrennung: Trennregeln für diese Sprache nicht gefunden":"Sillabazione: regole non trovate per questa lingua",
+  "Silbentrennung":"Sillabazione",
+  "Silbentrennung an":"Sillabazione attivata",
+  "Silbentrennung aus":"Sillabazione disattivata",
   "Ein Dokument mit Bildern konnte nicht geladen werden — bitte die Seite neu laden.":"Non è stato possibile caricare un documento con immagini — ricarica la pagina.",
   "Spalte":"Colonna",
   "Sortieren":"Ordina",
@@ -10855,10 +10891,12 @@ function drawWrite(){
     box.setAttribute(PQW_MARK,"1");
     box.appendChild(listeUmAuswahl(sel.getRangeAt(0)));
     box.querySelectorAll(".hit,.spellerr,.glossterm").forEach(unwrap);
-    box.querySelectorAll(".fhwrap,.pgspalt-h").forEach(n=>n.remove());
+    box.querySelectorAll(".fhwrap,.pgspalt-h,span.sh").forEach(n=>n.remove());
     box.querySelectorAll(".pgspalt").forEach(unwrap);
     e.clipboardData.setData("text/html",box.outerHTML);
-    e.clipboardData.setData("text/plain",sel.toString());
+    /* Ohne die angezeigten Trennstellen (span.sh), ohne sie zu kennen: im
+       Klartext fällt jeder weiche Trennstrich weg */
+    e.clipboardData.setData("text/plain",sel.toString().replace(/­/g,""));
     e.preventDefault();
     return true;
   };
@@ -11079,6 +11117,7 @@ function flush(){if(zmAn)return;const ed=$("#editor");if(ed&&ed.dataset.docId===
   c.querySelectorAll(":scope > .enliste").forEach(w=>w.remove());
   c.querySelectorAll("tr.pgzeile").forEach(w=>w.remove());
   c.querySelectorAll(".wtab[style]").forEach(w=>w.removeAttribute("style"));
+  c.querySelectorAll("span.sh").forEach(s=>s.remove());   /* Silbentrennung ist nur Anzeige */
   pgliWeg(c);
   pgspaltWeg(c);
   c.querySelectorAll(".hit,.glossterm,.spellerr,.cleanerr").forEach(s=>{
@@ -11654,7 +11693,9 @@ function absatzFormat(el,groesse){
   const oben=!!st.borderTopStyle&&st.borderTopStyle!=="none";
   return {links:emPt(st.marginLeft),rechts:emPt(st.marginRight),erste:emPt(st.textIndent),
     vor:oben?ptAusCalc(st.marginTop):ptAusCalc(st.paddingTop),nach:ptAusCalc(st.marginBottom),
-    zab:zabAus(el.dataset&&el.dataset.zab),ausr:st.textAlign||"",oben};
+    zab:zabAus(el.dataset&&el.dataset.zab),ausr:st.textAlign||"",oben,
+    /* Words „Keine Silbentrennung“ (Absatz › Zeilen- und Seitenumbruch) */
+    nosilben:!!(el.dataset&&el.dataset.nosilben==="1")};
 }
 /* Setzen: undefined lässt einen Wert stehen, null oder "" entfernt ihn */
 function absatzFormatSetzen(el,f,groesse){
@@ -11675,6 +11716,7 @@ function absatzFormatSetzen(el,f,groesse){
     else{delete el.dataset.zab;st.lineHeight=""}
   }
   if(f.ausr!==undefined)st.textAlign=f.ausr&&f.ausr!=="left"?f.ausr:"";
+  if(f.nosilben!==undefined){if(f.nosilben)el.dataset.nosilben="1";else delete el.dataset.nosilben}
   if(!el.getAttribute("style"))el.removeAttribute("style");
 }
 /* Die Absätze, auf die ein Absatzbefehl wirkt: die markierten, ohne
@@ -11719,6 +11761,7 @@ function absatzAnwenden(ziele,f){
   const g=doc().size||S.settings.size;
   ziele.forEach(el=>{if(el.isConnected)absatzFormatSetzen(el,f,g)});
   flush();dirty=true;commit();queuePaginate();drawAnchors();drawStatus();
+  if(f.nosilben!==undefined)silbenPlanen(true);
   const ed=$("#editor");ed&&ed.focus();
 }
 /* Was an einem Absatz tatsächlich gilt: seine Angabe, sonst die des Dokuments */
@@ -11727,7 +11770,7 @@ function absatzWirkung(el){
   const cs=getComputedStyle(el);
   return {links:f.links||0,rechts:f.rechts||0,erste:f.erste||0,
     vor:f.vor!=null?f.vor:0,nach:f.nach!=null?f.nach:Math.round(psOf(d)*g*10)/10,
-    zab:f.zab||{art:"auto",v:lhOf(d)},ausr:cs.textAlign==="start"?"left":cs.textAlign==="end"?"right":cs.textAlign};
+    zab:f.zab||{art:"auto",v:lhOf(d)},ausr:cs.textAlign==="start"?"left":cs.textAlign==="end"?"right":cs.textAlign,nosilben:f.nosilben};
 }
 /* Zeilenabstand wie Words Knopf „Zeilen- und Absatzabstand“: 1,0 bis 3,0,
    darunter die Optionen und Abstand vor/nach hinzufügen bzw. entfernen.
@@ -11795,6 +11838,8 @@ function absatzDialog(ziele){
         <label for="abNach">${tr("Nach:")}</label>${feld("abNach",w.nach,6,tr("Pt."),0)}
         <label for="abMass">${tr("Maß:")}</label>${feld("abMass",art==="mind"||art==="genau"?w.zab.v:art==="mehrfach"?w.zab.v:"",art==="mehrfach"?0.25:1,art==="mind"||art==="genau"?tr("Pt."):"",0)}
       </div>
+      <div class="abgr">${tr("Zeilen- und Seitenumbruch")}</div>
+      <label class="abwahl" style="display:flex;align-items:center;gap:8px;justify-content:flex-start;margin:2px 0 4px"><input type="checkbox" id="abNoSilben" style="width:auto;margin:0;flex:none" ${w.nosilben?"checked":""}>${tr("Keine Silbentrennung")}</label>
       <div class="abgr">${tr("Vorschau")}</div>
       <div class="abvor" id="abVorschau"></div>
     </div>
@@ -11811,7 +11856,8 @@ function absatzDialog(ziele){
     const zab=za==="einfach"?{art:"auto",v:1}:za==="15"?{art:"auto",v:1.5}:za==="doppelt"?{art:"auto",v:2}:
       za==="mehrfach"?{art:"auto",v:mass>0?mass:3}:{art:za,v:mass>0?mass:12};
     return {ausr:v("abAusr"),links:ausE(v("abLinks")),rechts:ausE(v("abRechts")),erste:so==="erste"?um:so==="haengend"?-um:0,
-      vor:Math.max(0,parseFloat(String(v("abVor")).replace(",","."))||0),nach:Math.max(0,parseFloat(String(v("abNach")).replace(",","."))||0),zab};
+      vor:Math.max(0,parseFloat(String(v("abVor")).replace(",","."))||0),nach:Math.max(0,parseFloat(String(v("abNach")).replace(",","."))||0),zab,
+      nosilben:$("#abNoSilben").checked};
   };
   /* Maß folgt der Art wie in Word: Mehrfach 3, Genau/Mindestens 12 pt */
   $("#abZab").onchange=()=>{const za=v("abZab"),m=$("#abMass"),einh=m.nextElementSibling;
@@ -12718,6 +12764,9 @@ let lockedOvl=false;
    sRestore), und auch dann ist das Willkommensfenster das richtige Ziel. */
 let zurueckZumWillkommen=false;
 function closeOvl(){if(lockedOvl)return;
+  /* Rechtschreibung/Bereinigen zu: Silbentrennung wieder anstoßen (danach,
+     wenn ihre Treffer geräumt sind) */
+  setTimeout(()=>silbenPlanen(true),0);
   /* Der Rechtschreibdialog hinterlässt Markierungen im Text. Sie müssen auch
      dann verschwinden, wenn er über Escape oder einen Klick daneben zugeht —
      beide Wege kommen hier vorbei, der Knopf im Dialog nicht allein. */
@@ -14150,6 +14199,7 @@ function absatzXml(el,pPrExtra,basisStil,ctx){
      außer in Listen, die ihren Einzug aus der Nummerierung haben — Einzug */
   if(el&&el.style&&ctx&&ctx.docSize){
     const af=absatzFormatAus(el,ctx.docSize),tw=v=>Math.round(v*20);
+    if(af.nosilben)pPrExtra=(pPrExtra||"")+"<w:suppressAutoHyphens/>";
     const sp=[af.vor!=null&&`w:before="${tw(af.vor)}"`,af.nach!=null&&`w:after="${tw(af.nach)}"`,
       af.zab&&`w:line="${af.zab.art==="auto"?Math.round(af.zab.v*240):tw(af.zab.v)}" w:lineRule="${af.zab.art==="auto"?"auto":af.zab.art==="genau"?"exact":"atLeast"}"`].filter(Boolean);
     if(sp.length)pPrExtra=(pPrExtra||"")+`<w:spacing ${sp.join(" ")}/>`;
@@ -14605,7 +14655,15 @@ function wMitteMitSpalten(mitte,sp){
    anders“. evenAndOddHeaders steht im Schema nach doNotHyphenateCaps und vor
    den bookFold-Angaben — also vor die erste davon, sonst ans Ende. */
 function wSettings(d){
-  const liste=[...((d.word&&d.word.settings)||[])];
+  /* Silbentrennung folgt dem Schalter des Dokuments: aus dem Original
+     bewahrtes autoHyphenation fällt weg, wenn sie hier aus ist, und kommt
+     dazu, wenn sie an ist — im Schema nach defaultTabStop und vor den
+     übrigen Trennangaben und evenAndOddHeaders */
+  const liste=[...((d.word&&d.word.settings)||[])].filter(x=>!/^<w:autoHyphenation\b/.test(x));
+  if(d.silben){
+    const i=liste.findIndex(x=>/^<w:(consecutiveHyphenLimit|hyphenationZone|doNotHyphenateCaps|evenAndOddHeaders|bookFold)/.test(x));
+    liste.splice(i<0?liste.length:i,0,"<w:autoHyphenation/>");
+  }
   if(d.geradeAnders){
     const i=liste.findIndex(x=>/^<w:bookFold/.test(x));
     liste.splice(i<0?liste.length:i,0,"<w:evenAndOddHeaders/>");
@@ -14897,12 +14955,13 @@ async function odtBlob(d){
      „Umbruch davor“ — so liest odtLesen ihn zurück, und so schreibt
      LibreOffice ihn selbst */
   let umbruch=false,anker="";
-  const absatzStil=(pp,eltern,leerPt)=>{
+  const absatzStil=(pp,eltern,leerPt,ohneTrennung)=>{
     pp=pp.filter(Boolean);
     if(umbruch){pp.push('fo:break-before="page"');umbruch=false}
-    if(!pp.length&&!leerPt)return eltern||"Standard";
+    if(!pp.length&&!leerPt&&!ohneTrennung)return eltern||"Standard";
+    const tp=[leerPt&&`fo:font-size="${odfZahl(leerPt)}pt"`,ohneTrennung&&'fo:hyphenate="false"'].filter(Boolean);
     return stilName("paragraph","P",(pp.length?`<style:paragraph-properties ${pp.join(" ")}/>`:"")+
-      (leerPt?`<style:text-properties fo:font-size="${odfZahl(leerPt)}pt"/>`:""),eltern||"Standard");
+      (tp.length?`<style:text-properties ${tp.join(" ")}/>`:""),eltern||"Standard");
   };
   const ausr=j=>j==="center"?'fo:text-align="center"':j==="right"?'fo:text-align="end"':j==="both"?'fo:text-align="justify"':j==="left"?'fo:text-align="start"':"";
   const absatz=(el,pp,eltern,stufe)=>{
@@ -14922,7 +14981,7 @@ async function odtBlob(d){
     let inhalt=out.join("");
     /* Ein <br> am Ende hält in HTML nur den leeren Absatz offen */
     if(inhalt.endsWith("<text:line-break/>"))inhalt=inhalt.slice(0,-18);
-    const name=absatzStil(pp,eltern,!inhalt?leerAbsatzPt(el):null);
+    const name=absatzStil(pp,eltern,!inhalt?leerAbsatzPt(el):null,!!(el&&el.dataset&&el.dataset.nosilben==="1"));
     const a=anker;anker="";
     return stufe?`<text:h text:style-name="${name}" text:outline-level="${stufe}">${a}${inhalt}</text:h>`
       :`<text:p text:style-name="${name}">${a}${inhalt}</text:p>`;
@@ -15212,7 +15271,7 @@ async function odtBlob(d){
   const stylesXml=`<?xml version="1.0" encoding="UTF-8"?>
 <office:document-styles ${ODF_NS}><office:styles>
 <style:default-style style:family="paragraph"><style:paragraph-properties fo:line-height="${Math.round(lhOf(d)*100)}%" fo:margin-top="0pt" fo:margin-bottom="${odfZahl(psOf(d)*groesse)}pt"/>`+
-`<style:text-properties fo:font-family="${xesc(odfSchrift(schrift))}" fo:font-size="${odfZahl(groesse)}pt" fo:language="${lang}"/></style:default-style>
+`<style:text-properties fo:font-family="${xesc(odfSchrift(schrift))}" fo:font-size="${odfZahl(groesse)}pt" fo:language="${lang}"${d.silben?' fo:hyphenate="true" fo:hyphenation-remain-char-count="2" fo:hyphenation-push-char-count="2"':""}/></style:default-style>
 <style:default-style style:family="graphic"/>
 <style:style style:name="Standard" style:family="paragraph" style:class="text"/>
 ${ueberschrift(1)}${ueberschrift(2)}${ueberschrift(3)}${ueberschrift(4)}
@@ -15403,6 +15462,7 @@ async function rtfBlob(d){
   };
   const absatz=(el,s,extra,o)=>{
     o=o||{};
+    if(el&&el.dataset&&el.dataset.nosilben==="1")extra=(extra||"")+"\\hyphpar0";
     /* Absatzformat ans Ende — spätere Steuerwörter gelten in RTF */
     if(el&&el.style&&el.tagName!=="LI"){
       const af=absatzFormatAus(el,groesse),tw=v=>Math.round(v*20);
@@ -15654,7 +15714,7 @@ async function rtfBlob(d){
     `{\\info{\\title ${txt(tr(d.title)||"")}}${S.settings.meinName?`{\\author ${txt(S.settings.meinName)}}`:""}}\n`+
     `{\\*\\defchp\\f0\\fs${fs(groesse)}}\n`+
     `\\paperw${tw(f.w)}\\paperh${tw(f.h)}\\margl${tw(f.m[3])}\\margr${tw(f.m[1])}\\margt${tw(f.m[0])}\\margb${tw(f.m[2])}`+
-    `\\headery${tw(f.hd)}\\footery${tw(f.fd)}${f.w>f.h?"\\landscape":""}${d.ersteAnders?"\\titlepg":""}${d.geradeAnders?"\\facingp":""}\\deftab709\n`+
+    `\\headery${tw(f.hd)}\\footery${tw(f.fd)}${f.w>f.h?"\\landscape":""}${d.ersteAnders?"\\titlepg":""}${d.geradeAnders?"\\facingp":""}${d.silben?"\\hyphauto1":""}\\deftab709\n`+
     `\\sectd${d.ersteAnders?"\\titlepg":""}\n`;
   return new Blob([kopfRtf+kopf+body+"}"],{type:"application/rtf"});
 }
@@ -16299,6 +16359,7 @@ async function exportPdfDesktop(D,opts={}){
   /* Frisch aufteilen: Seitenanfänge und Fußnoten je Seite müssen zum
      jetzigen Text passen — paginate() läuft sonst erst 220 ms nach dem
      letzten Tastendruck, und der Druck nahm die alte Aufteilung. */
+  silbenFuerDruck();
   if(S.mode==="write"&&ed)paginate();
   const liste=fnSeitenweise()?"":footnoteListHtml(d,"fnprint");
   let node=null;
@@ -17359,6 +17420,9 @@ function neuesDokumentAus(name,erg){
   if(b.wSect&&b.wSect.spalten)d.spalten=b.wSect.spalten;
   /* Was aus der Word-Datei bewahrt wird (siehe wPaketBewahren) */
   if(b.word)d.word=b.word;
+  /* Automatische Silbentrennung der Datei (Word: settings.xml, ODT: b.silben)
+     schaltet sie hier ebenso ein */
+  if(b.silben||(b.word&&(b.word.settings||[]).some(x=>/^<w:autoHyphenation\b/.test(x)&&!/w:val="(0|false|off)"/.test(x))))d.silben=true;
   if(b.footnotes&&b.footnotes.length)d.footnotes=b.footnotes;
   if(b.endnotes&&b.endnotes.length)d.endnotes=b.endnotes;
   /* Word-Kommentare als Notizen, je mit eigenem Platz auf der Notizfläche */
@@ -18819,6 +18883,7 @@ function docxToHtml(xml,stilXml,numXml,zubehoer){
        die Vorgabe der Datei, ohne diese „einfach“ */
     const zEff=sp.zab||(art?null:(def._sp&&def._sp.zab)||{art:"auto",v:1});
     if(zEff&&!art&&(zEff.art!=="auto"||gs.lh==null||Math.abs(zEff.v-gs.lh)>=0.01)){css.push("line-height:"+zabWert(zEff));attr+=` data-zab="${zabAttr(zEff)}"`}
+    {const sah=KIND(pr,"suppressAutoHyphens");if(sah&&!/^(0|false|off)$/.test(String(xattrN(sah,"val")||"")))attr+=' data-nosilben="1"'}
     /* Einzug rechts */
     const ind=KIND(pr,"ind"),rechts=ind?parseInt(xattrN(ind,"right")||xattrN(ind,"end"),10)||0:0;
     if(rechts>0)css.push("margin-right:"+Math.round(rechts/20/grundGroesse*100)/100+"em");
@@ -19341,7 +19406,7 @@ function odfStile(dom,k,teil){
       seite:el.getAttribute("style:master-page-name"),
       gliederung:parseInt(el.getAttribute("style:default-outline-level"),10)||0,
       t:odfTextEig(odfKind(el,"text-properties"),k.schriften),
-      p:odfAbsatzEig(odfKind(el,"paragraph-properties")),
+      p:(tp=>Object.assign(odfAbsatzEig(odfKind(el,"paragraph-properties")),tp&&tp.getAttribute("fo:hyphenate")?{nohyph:tp.getAttribute("fo:hyphenate")==="false"}:{}))(odfKind(el,"text-properties")),
       zelle:odfKind(el,"table-cell-properties"),
       tabelle:odfKind(el,"table-properties"),
       spalte:odfKind(el,"table-column-properties"),
@@ -19677,7 +19742,8 @@ function odtLesen(inhaltXml,stilXml,bilder){
     const st=[links>0&&"margin-left:"+links+"em",rechts>0&&"margin-right:"+rechts+"em",erste&&"text-indent:"+erste+"em",al&&"text-align:"+al,
       pe.mt>0&&"padding-top:"+ptCalc(pe.mt),(letzte?pe.mb>=0.5:nachStd!=null&&Math.abs((pe.mb||0)-nachStd)>=0.5)&&"margin-bottom:"+ptCalc(pe.mb||0),
       zab&&"line-height:"+zabWert(zab),leerPt&&Math.abs(leerPt-grundGroesse)>=0.25&&"font-size:"+ptCalc(leerPt)].filter(Boolean).join(";");
-    return st?'<p style="'+st+'"'+(zab?' data-zab="'+zabAttr(zab)+'"':"")+'>':"<p>";
+    const at=(zab?' data-zab="'+zabAttr(zab)+'"':"")+(pe.nohyph?' data-nosilben="1"':"");
+    return st?'<p style="'+st+'"'+at+'>':at?'<p'+at+'>':"<p>";
   };
   /* Bilder stehen wie ihr Absatz — ohne Angabe links, wie in Writer */
   const absatz=p=>{
@@ -19842,8 +19908,15 @@ function odtLesen(inhaltXml,stilXml,bilder){
     else if(l==="frame"){const f=rahmen(x,{basis:standard,stufe:0});if(f)out+=f}
   });
   bloecke(text);
+  /* Automatische Silbentrennung: LibreOffice setzt sie an der Grund- bzw.
+     Standard-Absatzvorlage (fo:hyphenate) */
+  const silben=!!stilDom&&[...stilDom.getElementsByTagName("*")].some(e=>{
+    if(e.localName!=="text-properties"||e.getAttribute("fo:hyphenate")!=="true")return false;
+    const p=e.parentElement;
+    return !!p&&((p.localName==="default-style"&&p.getAttribute("style:family")==="paragraph")||p.getAttribute("style:name")==="Standard");
+  });
   return {html:out||null,fmt,...erg,footnotes:fn,endnotes:en,kommentare:notizen,bilder:bild,
-    size:gs.size,font:gs.font,lh:gs.lh,ps:gs.ps};
+    size:gs.size,font:gs.font,lh:gs.lh,ps:gs.ps,silben};
 }
 /* Bilder des Pakets (Pictures/…) vorab laden — das Lesen ist asynchron,
    odtLesen() läuft synchron durch */
@@ -20148,6 +20221,7 @@ function docPap(o,g){
     const v=g[i],v2=g[i]|(g[i+1]<<8),s2=(v2<<16)>>16;
     switch(sp){
       case 0x2403:case 0x2461:o.jc=v;break;
+      case 0x242A:o.nohyph=!!v;break;   /* sprmPFNoAutoHyph */
       case 0x2416:o.inTable=!!v;break;case 0x2417:o.ttp=!!v;break;
       case 0x244B:o.innerZelle=!!v;break;case 0x244C:o.innerTtp=!!v;break;
       case 0x6649:o.itap=g[i]|(g[i+1]<<8)|(g[i+2]<<16)|(g[i+3]<<24);break;
@@ -20283,7 +20357,8 @@ function wortSatz(absaetze,ctx){
     const st=[links>0&&"margin-left:"+links+"em",rechts>0&&"margin-right:"+rechts+"em",erste&&"text-indent:"+erste+"em",al&&"text-align:"+al,
       ab.vor>0&&"padding-top:"+ptCalc(ab.vor/20),(letzte?ab.nach>=10:ab.nach!=null&&ctx.nachStd!=null&&Math.abs(ab.nach-ctx.nachStd)>=10)&&"margin-bottom:"+ptCalc(ab.nach/20),
       zab&&"line-height:"+zabWert(zab),leer&&ab.markSz&&Math.abs(ab.markSz-grundGr)>=0.25&&"font-size:"+ptCalc(ab.markSz)].filter(Boolean).join(";");
-    return st?'<p style="'+st+'"'+(zab?' data-zab="'+zabAttr(zab)+'"':"")+'>':"<p>";
+    const at=(zab?' data-zab="'+zabAttr(zab)+'"':"")+(ab.nohyph?' data-nosilben="1"':"");
+    return st?'<p style="'+st+'"'+at+'>':at?'<p'+at+'>':"<p>";
   };
   /* Ein Absatz außerhalb von Liste und Tabelle */
   const absatzHtml=ab=>{
@@ -20853,7 +20928,7 @@ function docLesen(buf){
     }
     if(liste||tief>=1){h=0;art=""}
     const zl=ab.pap.zeile;
-    return {h,art,jc:ausrichtung(ab.pap),links:ab.pap.links,erste:ab.pap.erste,umbruch:ab.pap.umbruch,linie:linieVon(ab.pap),
+    return {h,art,jc:ausrichtung(ab.pap),links:ab.pap.links,erste:ab.pap.erste,umbruch:ab.pap.umbruch,linie:linieVon(ab.pap),nohyph:!!ab.pap.nohyph,
       rechts:ab.pap.rechts||0,vor:ab.pap.vor||0,nach:ab.pap.nach,
       zab:zl&&zl.dya?(zl.mehrfach?{art:"auto",v:Math.round(zl.dya/240*100)/100}:zl.dya<0?{art:"genau",v:-zl.dya/20}:{art:"mind",v:zl.dya/20}):null,
       tief,ttp:ab.pap.ttp,innerTtp:ab.pap.innerTtp,zelle:ab.zelle,tdef:ab.pap.tdef,liste,runs:laeufe(ab,art),
@@ -21017,7 +21092,7 @@ function rtfLesen(roh){
   const dok=baum.k.find(x=>x.k)||baum;
   let ansi=1252,deff=0,defSz=12;
   const schriften={},farben=[],stile={},listen={},lsListe={};
-  const seite={w:12240,h:15840,l:1800,r:1800,o:1440,u:1440,kh:720,kf:720};let titelpg=false,facing=false,papier=false;
+  const seite={w:12240,h:15840,l:1800,r:1800,o:1440,u:1440,kh:720,kf:720};let titelpg=false,facing=false,papier=false,silbenDok=false;
   const fehlt={bilder:0,grafiken:0,fussnoten:0,kopf:false,kommentare:false,textfelder:false};
   const bildStat={zahl:0,bytes:0,fehlend:0};
   /* Text einer Gruppe als Zeichenkette (Schriftnamen, Vorlagennamen,
@@ -21209,6 +21284,7 @@ function rtfLesen(roh){
         case "s":setP("s",p);break;
         case "ql":setP("jc","");break;case "qc":setP("jc","center");break;case "qr":setP("jc","right");break;
         case "qj":case "qd":setP("jc","justify");break;
+        case "hyphpar":setP("nohyph",p===0);break;
         case "li":case "lin":setP("li",p||0);break;
         case "tqc":gs.tabArt="c";break;case "tqr":gs.tabArt="r";break;case "tqdec":gs.tabArt="d";break;
         case "tx":if(p>0)setP("tabs",(st.pap.tabs?st.pap.tabs+" ":"")+(gs.tabArt||"l")+p);gs.tabArt=null;break;case "fi":setP("fi",p||0);break;
@@ -21236,6 +21312,7 @@ function rtfLesen(roh){
         case "cellx":gs.zeile.gr.push(p||0);
           if(gs.tcAkt.bg||(gs.tcAkt.rand&&Object.values(gs.tcAkt.rand).some(r=>r!=="none"&&!randStandard(r))))gs.zeile.fmt=true;
           gs.tcAkt.rand=gs.tcAkt.rand||{};gs.zeile.tc.push(gs.tcAkt);gs.tcAkt={};rahmen=null;break;
+        case "hyphauto":silbenDok=p!==0;break;   /* automatische Silbentrennung des Dokuments */
         case "paperw":case "pgwsxn":seite.w=p;papier=true;break;case "paperh":case "pghsxn":seite.h=p;papier=true;break;
         case "margl":case "marglsxn":seite.l=p;break;case "margr":case "margrsxn":seite.r=p;break;
         case "margt":case "margtsxn":seite.o=Math.abs(p);break;case "margb":case "margbsxn":seite.u=Math.abs(p);break;
@@ -21377,7 +21454,7 @@ function rtfLesen(roh){
     let runs=ab.runs;
     if(art&&stile[pap.s]){const sf=stile[pap.s].f;
       runs=runs.map(r=>{if(!r.f)return r;const f={...r.f};for(const q in sf)if(q!=="sz"&&q!=="font"&&f[q]===sf[q])delete f[q];return {...r,f}})}
-    return {h,art,jc:pap.jc,links:pap.li,erste:pap.fi,umbruch:pap.umbruch,linie:linieVon(pap),
+    return {h,art,jc:pap.jc,links:pap.li,erste:pap.fi,umbruch:pap.umbruch,linie:linieVon(pap),nohyph:!!pap.nohyph,
       rechts:pap.ri||0,vor:pap.sb||0,nach:pap.sa,
       zab:pap.sl?(pap.slmult?{art:"auto",v:Math.round(pap.sl/240*100)/100}:pap.sl<0?{art:"genau",v:-pap.sl/20}:{art:"mind",v:pap.sl/20}):null,
       tief,ttp:!!ab.ttp,innerTtp:!!ab.innerTtp,zelle:!!ab.zelle,tdef:ab.tdef||null,liste,runs};
@@ -21411,7 +21488,7 @@ function rtfLesen(roh){
   if(titelpg&&(kopf.headerf||kopf.footerf)){hf.ersteAnders=true;hf.hdr1=hfVon(kopf.headerf)||{on:false,text:"",align:"center"};hf.ftr1=hfVon(kopf.footerf,true)||{on:false,text:"",align:"center"}}
   if(facing&&(kopf.headerl||kopf.footerl)){hf.geradeAnders=true;hf.hdr2=hfVon(kopf.headerl)||{on:false,text:"",align:"center"};hf.ftr2=hfVon(kopf.footerl,true)||{on:false,text:"",align:"center"}}
   const erg={html:html||"<p><br></p>",fmt,font:grundF,size:Math.min(FS_MAX,Math.max(FS_MIN,Math.round(grundGr*2)/2)),fehlt,
-    footnotes:fussnoten,endnotes:endnoten,kommentare,bilder:bildStat,...hf};
+    footnotes:fussnoten,endnotes:endnoten,kommentare,bilder:bildStat,...hf,silben:silbenDok};
   const lh=meist(zab),ps=meist(nab);
   if(lh)erg.lh=Math.min(3,Math.max(0.8,lh[0]));
   if(ps)erg.ps=Math.round(ps[0]/20/grundGr*100)/100;
@@ -22401,6 +22478,7 @@ function formatMenu(){
     <button class="mi" data-f="qs"><span class="chk"></span>${tr("Zitat")}<span class="k">&rsaquo;</span></button>
     <div class="mlabel">${tr("Seite")}</div>
     <button class="mi" data-f="spalten"><span class="chk"></span>${tr("Spalten")}&hellip;</button>
+    <button class="mi" data-f="silben"><span class="chk">${doc()&&doc().silben?"✓":""}</span>${tr("Silbentrennung")}</button>
     <div class="msep"></div>
     <button class="mi" data-f="clear"><span class="chk"></span>${tr("Formatierung entfernen")}</button>`;
   menuSymbole(m);$(".topbar").appendChild(m);$("#formatBtn").classList.add("on");armHoverSubs(m);
@@ -22474,6 +22552,7 @@ function formatMenu(){
     if(a==="hf")hfDialog();
     if(a==="pnum")pageNumDialog();
     if(a==="spalten")spaltenDialog();
+    if(a==="silben"){closeMenu();silbenUmschalten()}
     if(a==="clear")formatAct(formatierungEntfernen);
   };
 }
@@ -24411,6 +24490,9 @@ function drawRuler(){
    Absatz eins für sich) — mitgezählt stand bei einem leeren Dokument
    „1 Zeichen“, bei drei Absätzen vier zu viel. */
 function countStats(txt){
+  /* Weiche Trennstriche (Silbentrennung, aus RTF) sind unsichtbar und keine
+     Zeichen — Word zählt sie ebenso wenig */
+  txt=txt.replace(/­/g,"");
   const words=txt.trim()?txt.trim().split(/\s+/).length:0;
   const chars=txt.replace(/[\r\n]/g,"").length;
   const charsNoSp=txt.replace(/\s/g,"").length;
@@ -24557,7 +24639,8 @@ function stoppWort(k){
 }
 function repAnalyse(){
   const ed=$("#editor");
-  const txt=ed?(ed.innerText||""):stripHtml(doc().html);
+  /* ohne weiche Trennstriche: sie stünden mitten im Wort und teilten es */
+  const txt=(ed?(ed.innerText||""):stripHtml(doc().html)).replace(/­/g,"");
   const rx=/[\p{L}][\p{L}\p{M}'’-]*/gu;
   const gruppen=new Map();
   let m,i=0;
@@ -25946,6 +26029,8 @@ const MENU_ICO={
   "f:ol":'<path d="M4 4.5h1.5v4M4 8.5h3M3.8 13.6c.3-.8 2.6-.9 2.6.5 0 1-2.6 1.8-2.6 2.9h2.8" stroke="#3E9B4F" stroke-width="1.4"/><path d="M10 6.5h10M10 12h10M10 17.5h10"/>',
   "f:qs":'<path d="M5 16c0-4 1-7 4-8M13 16c0-4 1-7 4-8" stroke="#7A5AD8" stroke-width="2"/><path d="M5 16h4v-4H5zM13 16h4v-4h-4z" fill="#7A5AD8" fill-opacity=".25" stroke="#7A5AD8"/>',
   "f:spalten":'<path d="M3.5 5h7M3.5 9h7M3.5 13h7M3.5 17h7M13.5 5h7M13.5 9h7M13.5 13h7M13.5 17h5"/><path d="M12 4v16" stroke="#159A80" stroke-dasharray="2 2"/>',
+  /* Silbentrennung: Blocksatzzeilen, zwei enden auf einem Trennstrich */
+  "f:silben":'<path d="M3.5 5.5h12M3.5 10h17M3.5 14.5h12M3.5 19h10"/><path d="M17.5 5.5h3M17.5 14.5h3" stroke="#D8832E" stroke-width="2"/>',
   "f:clear":ICO_RADIERER,
   /* Einfügen */
   "i:bild":'<rect x="3" y="4.5" width="18" height="15" rx="2"/><circle cx="8.4" cy="9.4" r="1.7" fill="#E3A21A" stroke="none"/><path d="m3.5 17 4.5-4.5 3.5 3.5 3-3 6 6" stroke="#3E9B4F" stroke-width="1.7"/>',
@@ -27394,6 +27479,161 @@ function footnoteListHtml(d,cls){
    bricht @page selbst um - dort sind diese Pixelwerte nur noch Löcher im Text
    (ein Dokument kam mit fünfzehn solcher Lücken heraus). Vor dem Drucken
    abräumen, danach paginate() neu rechnen lassen. */
+/* ================= Silbentrennung (2026-11-27, Tom) =================
+   Ein Schalter je Dokument (d.silben, Format › Silbentrennung). Ist er an,
+   wird schon im Schreibfenster getrennt — Druck und PDF sollen nicht anders
+   aussehen als das, was man beim Schreiben sieht. Die Engine der App trennt
+   selbst in keiner Sprache (Chrome lädt die Trennregeln nur aus dem Netz
+   nach, Electron gar nicht; gemessen), darum eigene Trennung nach Liang mit
+   den TeX-Mustern aus dict/hyph-<sprache>.txt.
+   Jede automatische Trennstelle ist ein eigenes <span class="sh">&shy;</span>:
+   so bleibt sie von weichen Trennstrichen unterscheidbar, die mit RTF-Dateien
+   hereinkommen (die stehen als Zeichen im Text), und flush() und Kopieren
+   nehmen sie einfach heraus. Der Absatz mit der Schreibmarke bleibt
+   ungetrennt — dort bräuchte die Pfeiltaste an jeder Trennstelle einen Druck
+   mehr, und die Rücktaste löschte zuerst das unsichtbare Zeichen (gemessen). */
+const SILBEN={},SILBEN_MIN={de:[2,2],en:[2,3],fr:[2,3],es:[2,2],it:[2,2],pl:[2,2],pt:[2,3]};
+const SILBEN_EINHEIT="p,li,blockquote,td,th";
+/* dict/hyph-<sprache>.txt: die Muster, danach wahlweise „%HYP“ und die
+   Ausnahmeliste der Sprache („as-so-ciate“), die vor den Mustern gilt */
+function silbenMuster(text){
+  const m=new Map(),aus=new Map();let max=0;
+  const [pat,hyp=""]=text.split("%HYP");
+  for(const roh of pat.split(/\s+/)){
+    if(!roh)continue;
+    let buch="";const p=[0];
+    for(const c of roh){if(c>="0"&&c<="9")p[p.length-1]=+c;else{buch+=c;p.push(0)}}
+    m.set(buch,p);if(buch.length>max)max=buch.length;
+  }
+  for(const roh of hyp.split(/\s+/)){
+    if(!roh)continue;
+    const st=[];let i=0;for(const c of roh){if(c==="-")st.push(i);else i++}
+    aus.set(roh.replace(/-/g,"").toLowerCase(),st);
+  }
+  return {m,max,aus};
+}
+function silbenLaden(l){
+  if(!SILBEN[l])SILBEN[l]=fetch("dict/hyph-"+l+".txt")
+    .then(r=>{if(!r.ok)throw new Error(r.status);return r.text()})
+    .then(silbenMuster).then(mu=>(SILBEN_FERTIG[l]=mu)).catch(e=>{delete SILBEN[l];throw e});
+  return SILBEN[l];
+}
+const SILBEN_FERTIG={},silbenFehlt={};
+/* Vor Druck, PDF und Druckvorschau: auch den Absatz mit der Schreibmarke
+   trennen, sonst sähe genau er im Ergebnis anders aus als der Rest. Danach
+   gilt er als nicht mehr gesperrt — kehrt die Marke nach dem Druck zurück,
+   entsperrt selectionchange ihn wieder. */
+function silbenFuerDruck(){
+  const ed=$("#editor"),l=ed&&ed.dataset.silben,mu=l&&SILBEN_FERTIG[l];
+  if(!mu||!silbenCaret||!silbenCaret.isConnected||!ed.contains(silbenCaret))return;
+  silbenEinheit(silbenCaret,mu,SILBEN_MIN[l]||[2,2]);silbenCaret=null;
+  /* Danach den Absatz der Schreibmarke wieder entsperren — die Vorschau ist
+     eine Kopie, und der Druck räumt nach 1,2 s auf; ohne das stolperte die
+     Pfeiltaste dort weiter über die Trennstellen */
+  setTimeout(()=>silbenPlanen(true),1500);
+}
+/* Liang: an den Stellen mit ungerader Höchstzahl darf getrennt werden */
+function silbenStellen(wort,mu,[lm,rm]){
+  const ausnahme=mu.aus.get(wort.toLowerCase());
+  if(ausnahme)return ausnahme.filter(i=>i>=lm&&i<=wort.length-rm);
+  const s="."+wort.toLowerCase()+".",n=s.length,pk=new Array(n+1).fill(0);
+  for(let i=0;i<n;i++)for(let j=i+1;j<=Math.min(n,i+mu.max);j++){
+    const p=mu.m.get(s.slice(i,j));
+    if(p)for(let k=0;k<p.length;k++)if(p[k]>pk[i+k])pk[i+k]=p[k];
+  }
+  const st=[];for(let i=lm;i<=wort.length-rm;i++)if(pk[i+1]%2)st.push(i);
+  return st;
+}
+function silbenWeg(el){
+  const eltern=new Set();
+  el.querySelectorAll("span.sh").forEach(s=>{eltern.add(s.parentNode);s.remove()});
+  eltern.forEach(p=>p.isConnected&&p.normalize());
+  return eltern.size>0;
+}
+function silbenEinheit(b,mu,min){
+  if(b.querySelector("span.sh")||b.closest("[data-nosilben]"))return false;
+  const w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT,{acceptNode:n=>
+    n.parentElement.closest(".wtab,.wroh,.pgspalt-h,figure,.fn,.en,code,[contenteditable='false']")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  const knoten=[];let n;while(n=w.nextNode())knoten.push(n);
+  let neu=false;
+  for(const t of knoten){
+    const tx=t.data;if(tx.length<5)continue;
+    const re=/\p{L}{5,}/gu,teile=[];let m,last=0;
+    while(m=re.exec(tx)){
+      const wort=m[0];if(wort.toLowerCase().length!==wort.length)continue;
+      for(const s of silbenStellen(wort,mu,min)){teile.push(tx.slice(last,m.index+s),null);last=m.index+s}
+    }
+    if(!teile.length)continue;
+    teile.push(tx.slice(last));
+    const f=document.createDocumentFragment();
+    for(const x of teile){
+      if(x===null){const sp=document.createElement("span");sp.className="sh";sp.textContent="­";f.appendChild(sp)}
+      else if(x)f.appendChild(document.createTextNode(x));
+    }
+    t.replaceWith(f);neu=true;
+  }
+  return neu;
+}
+function silbenCaretEinheit(ed){
+  const s=getSelection();if(!s.rangeCount||!ed.contains(s.anchorNode))return null;
+  const n=s.anchorNode.nodeType===1?s.anchorNode:s.anchorNode.parentElement;
+  return n&&n.closest?n.closest(SILBEN_EINHEIT):null;
+}
+/* Während Suche, Rechtschreibung, Bereinigen und Wortwiederholungen ruht die
+   Trennung: deren Treffer sind Textstellen, und ein Wort, das eine
+   Trennstelle teilt, fänden sie nicht */
+function silbenPause(){
+  return (typeof fdHits!=="undefined"&&fdHits.length)||(typeof spellHits!=="undefined"&&spellHits.length)||
+    (typeof cleanHits!=="undefined"&&cleanHits.length)||!!document.querySelector("#findbar.on");
+}
+/* Vor jeder Textsuche (Suchen, Rechtschreibung, Bereinigen): die Trennstellen
+   sofort herausnehmen — sonst sähe die Suche ein Wort zerteilt und fände
+   es nicht (Test 2026-11-27: 0 Treffer). silbenPause() hält sie draußen,
+   bis das Werkzeug zu ist; fdClose/closeOvl stoßen sie wieder an. */
+function silbenRuhe(){const ed=$("#editor");if(ed&&ed.querySelector("span.sh")&&silbenWeg(ed))queuePaginate()}
+let silbenTimer=null,silbenCaret=null;
+function silbenPlanen(sofort){clearTimeout(silbenTimer);silbenTimer=setTimeout(()=>silbenLauf(false),sofort?0:400)}
+async function silbenLauf(alle){
+  const ed=$("#editor");if(!ed||S.mode!=="write"||schrittOffen||hfEditing||zmAn)return;
+  const d=doc(),l=S.settings.lang||"de";
+  if(!d||!d.silben||silbenPause()||(ed.dataset.silben&&ed.dataset.silben!==l)){
+    delete ed.dataset.silben;
+    if(silbenWeg(ed))queuePaginate();
+    if(!d||!d.silben||silbenPause())return;
+  }
+  let mu;try{mu=await silbenLaden(l)}catch(e){
+    /* Muster fehlen (Browser-Fassung ohne dict/hyph-*): einmal sagen statt
+       still nichts zu tun */
+    if(!silbenFehlt[l]){silbenFehlt[l]=true;toast(tr("Silbentrennung: Trennregeln für diese Sprache nicht gefunden"))}
+    return}
+  if(schrittOffen||$("#editor")!==ed||!doc().silben)return;
+  ed.dataset.silben=l;
+  const cur=alle?null:silbenCaretEinheit(ed);silbenCaret=cur;
+  let geaendert=cur?silbenWeg(cur):false;
+  ed.querySelectorAll(SILBEN_EINHEIT).forEach(b=>{
+    if(b===cur||b.querySelector(SILBEN_EINHEIT))return;
+    /* „Keine Silbentrennung“ eben gesetzt: vorhandene Trennstellen weg */
+    if(b.closest("[data-nosilben]")){if(b.querySelector("span.sh")&&silbenWeg(b))geaendert=true;return}
+    if(silbenEinheit(b,mu,SILBEN_MIN[l]||[2,2]))geaendert=true;
+  });
+  if(geaendert)queuePaginate();
+}
+/* Schreibmarke wechselt den Absatz: den neuen sofort entsperren, den alten
+   gleich danach trennen */
+document.addEventListener("selectionchange",()=>{
+  const ed=$("#editor");if(!ed||!ed.dataset.silben||schrittOffen)return;
+  const cur=silbenCaretEinheit(ed);if(cur===silbenCaret)return;
+  if(cur&&silbenWeg(cur))queuePaginate();
+  silbenCaret=cur;silbenPlanen();
+});
+/* Eingefügtes, Ersetztes usw. in anderen Absätzen nachtrennen */
+document.addEventListener("input",e=>{if(e.target&&e.target.id==="editor"&&e.target.dataset.silben)silbenPlanen()});
+function silbenUmschalten(){
+  const d=doc();if(!d)return;
+  d.silben=!d.silben;dirty=true;save();
+  silbenLauf(false);
+  toast(d.silben?tr("Silbentrennung an"):tr("Silbentrennung aus"));
+}
 function stripScreenPagination(ed){
   if(!ed)return ()=>{};
   const mh=ed.style.minHeight;
@@ -27419,6 +27659,7 @@ function withPrintFootnotes(fn){
   if(zmAn)zmEnde();
   const d=doc(),ed=$("#editor");
   const modZurueck=modSchriftPause();
+  silbenFuerDruck();
   if(S.mode==="write"&&ed)paginate();   /* frisch, siehe exportPdfDesktop */
   const html=fnSeitenweise()?"":footnoteListHtml(d,"fnprint");
   let node=null;
@@ -28674,6 +28915,7 @@ function spellCurrentWord(){
 }
 function spellDialog(startAt){
   if(S.mode!=="write")setMode("write");
+  silbenRuhe();
   const lang=S.settings.lang;
   if(typeof startAt==="number")spellIdx=startAt;
 
@@ -29336,6 +29578,7 @@ function cleanContextText(h){
 }
 function cleanDialog(){
   if(S.mode!=="write")setMode("write");
+  silbenRuhe();
   const KIND={
     dbl:()=>tr("Doppeltes Leerzeichen"),
     trail:()=>tr("Leerzeichen am Zeilenende"),
@@ -29849,6 +30092,7 @@ function fdMarken(){
 }
 window.addEventListener("resize",()=>{if(fdHits.length)fdMarken()});
 function fdRun(keepIdx){
+  silbenRuhe();
   const ed=$("#editor");if(!ed)return;
   fdClear();
   const q=$("#fdQ").value;
@@ -29898,6 +30142,7 @@ function fdOpen(withReplace){
 function fdClose(){
   fdClear();$("#findbar").classList.remove("on");
   const ed=$("#editor");if(ed)ed.focus();
+  silbenPlanen(true);
 }
 function fdReplaceOne(){
   if(einSchritt(()=>fdReplaceOne()))return;
@@ -32088,6 +32333,9 @@ function readView(){
   /* Rein zum Lesen: nichts darin ist bearbeitbar */
   rv.querySelectorAll("[contenteditable]").forEach(el=>el.setAttribute("contenteditable","false"));
   rv.classList.add("on");rv.scrollTop=0;readOn=true;
+  /* Silbentrennung auch hier, wenn sie im Dokument an ist */
+  {const l=S.settings.lang||"de",mu=d.silben&&SILBEN_FERTIG[l],ri=rv.querySelector(".rinner");
+   if(mu&&ri)ri.querySelectorAll(SILBEN_EINHEIT).forEach(b=>{if(!b.querySelector(SILBEN_EINHEIT))silbenEinheit(b,mu,SILBEN_MIN[l]||[2,2])})}
   $("#rvClose").onclick=readClose;
 }
 function readClose(){
@@ -32132,7 +32380,7 @@ function printPreview(ohneHinweis){
      Kopfzeile, und das Papier war gelblich (Tom). */
   if(pvModZurueck)pvModZurueck();
   pvModZurueck=modVorschauPause();
-  flush();setPrintPage();paginate();
+  flush();setPrintPage();silbenFuerDruck();paginate();
   const paper=$("#paper");if(!paper)return;
   const f=fmtOf(doc());
   const pw=MM(f.w)*S.zoom,ph=parseFloat(paper.style.height)||paper.offsetHeight;
@@ -37632,6 +37880,7 @@ function render(){
   drawOutline();   /* blendet sich ebenso selbst aus, wenn nicht Schreibmodus/nicht offen */
   drawRep();       /* desgleichen */
   drawStatus();
+  silbenPlanen(true);
 }
 /* Einmaliger Umstieg auf Word-Werte (1.1): erst jedes Dokument mit den
    bisherigen Vorgaben festschreiben, dann die Vorgaben selbst umstellen —

@@ -49,7 +49,9 @@ await cp(path.join(root, "icon.svg"), path.join(out, "icon.svg"));
 let bytes = 0;
 for (const name of await readdir(path.join(root, "dict"))) {
   const lang = name.split(".")[0];
-  if (!BUNDLED_DICTS.includes(lang)) continue;
+  /* Trennmuster (hyph-<sprache>.txt) gehen immer mit: MIT- bzw. freie
+     Lizenzen, Lizenztext liegt jeweils daneben (2026-11-27) */
+  if (!BUNDLED_DICTS.includes(lang) && !name.startsWith("hyph-")) continue;
   const src = path.join(root, "dict", name);
   await cp(src, path.join(out, "dict", name));
   bytes += (await stat(src)).size;

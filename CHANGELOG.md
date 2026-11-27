@@ -45,6 +45,50 @@ immer genau einen Commit, der sie anfasst.
 
 ## Unveröffentlicht
 
+### Neu
+
+- **Silbentrennung** (Tom, 2026-11-27): Schalter je Dokument unter
+  **Format › Seite › Silbentrennung** (Symbol hervorgehoben, wenn an). Ist
+  sie an, wird schon im Schreibfenster getrennt — Druckvorschau, Druck,
+  PDF und Leseansicht sehen genauso aus (Toms Vorgabe: nichts darf beim
+  Drucken plötzlich anders aussehen). Alle sieben Sprachen, nach der
+  Sprache der Rechtschreibprüfung; Überschriften werden nicht getrennt.
+  Die Engine der App trennt selbst in keiner Sprache (gemessen), darum
+  eigene Trennung nach Liang mit den TeX-Mustern aus hyph-utf8
+  (`dict/hyph-<sprache>.txt`, Lizenzen MIT/BSD/frei, je eine
+  `.LICENSE.txt` daneben; Ausnahmelisten für en/pl/pt). Jede Trennstelle
+  ist ein `span.sh` mit weichem Trennstrich — nur Anzeige, `flush()` und
+  Kopieren nehmen sie heraus, weiche Trennstriche aus RTF bleiben
+  unterscheidbar. Der Absatz mit der Schreibmarke bleibt beim Schreiben
+  ungetrennt (sonst stolpern Pfeiltasten und Rücktaste über die
+  unsichtbaren Zeichen) und wird für Druck/PDF/Vorschau mitgetrennt.
+  Während Suche, Rechtschreibprüfung und Bereinigen ruht die Anzeige —
+  die Trennstellen gehen vor dem Suchen heraus (sonst fand die Suche ein
+  getrenntes Wort nicht, gemessen) und kommen beim Schließen zurück; die
+  Wortwiederholungen zählen ohne weiche Trennstriche. Fehlen die Muster
+  (Browser-Fassung ohne `dict/hyph-*`), sagt eine Meldung es einmal.
+  Geprüft mit `werkzeuge/pruefen/silben-pruefen.cjs` und `-pruefen2.cjs`
+  (Schreibfenster, Vorschau, PDF erste Zeile je Seite = Bildschirm, alle
+  Formate, echtes Word liest `AutoHyphenation`, LibreOffice trennt ODT und
+  DOCX, 1500 Absätze in 0,3 s).
+  Word: `w:autoHyphenation` folgt dem Schalter (Speichern und Öffnen),
+  ODT: `fo:hyphenate` an der Grundvorlage. Zeichenzählung zählt weiche
+  Trennstriche nicht mit. Die Desktop-Pakete nehmen die Muster mit
+  (`prepare.mjs`); für die Browser-Fassung müssen `dict/hyph-*` mit auf
+  den Server.
+
+- **„Keine Silbentrennung“ je Absatz** (Tom, 2026-11-27, für englische
+  Zitate in deutschen Texten — die deutschen Regeln trennen dort falsch,
+  etwa „th-roug-hout“): im Dialog **Absatz** unter „Zeilen- und
+  Seitenumbruch“, wie in Word. Gespeichert als `data-nosilben` am Absatz
+  (über `absatzFormat`/`absatzFormatSetzen`, ein Rückgängig-Schritt); Word
+  `w:suppressAutoHyphens`, ODT `fo:hyphenate="false"` an der Absatzvorlage,
+  RTF `\hyphpar0` — jeweils geschrieben und gelesen, .doc liest
+  sprmPFNoAutoHyph. Dazu schreibt und liest RTF jetzt auch die
+  Silbentrennung des Dokuments (`\hyphauto1`). Geprüft mit
+  `werkzeuge/pruefen/silben-absatz.cjs`; echtes Word meldet den Absatz als
+  „nicht trennen“, LibreOffice trennt ihn in ODT, DOCX und RTF nicht.
+
 ### Nebenbei gefunden, noch nicht behoben
 
 - **Portugiesisch gemischt**: Die Oberfläche ist überwiegend brasilianisch
