@@ -2985,6 +2985,7 @@ const docSicher=new Set(),docOffen=new Set(),docGeschrieben=new Map();let docLae
 /* ================= Übersetzung ================= */
 const I18N={
 en:{
+  "Für diese Sprache nicht möglich — das Wörterbuch führt Wortformen nicht verlässlich auf ein Grundwort zurück.":"Not possible for this language — the dictionary does not reliably reduce word forms to a base word.",
   "Geprüft wurden doppelte und geschützte Leerzeichen, Leerzeichen am Zeilenende und mehrfach leere Absätze.":"Checked: double and non-breaking spaces, spaces at line ends and repeated empty paragraphs.",
   "Leere Notiz — anklicken zum Öffnen":"Empty note — click to open",
   "Seitenumbruch":"Page break",
@@ -4108,6 +4109,7 @@ en:{
   "Die Zahl, die du hier einträgst, ist die Nummer, mit der die erste sichtbare Seite beginnt.":"What you enter here is the number the first visible page will display."
 },
 fr:{
+  "Für diese Sprache nicht möglich — das Wörterbuch führt Wortformen nicht verlässlich auf ein Grundwort zurück.":"Impossible pour cette langue — le dictionnaire ne ramène pas les formes de mots à un mot de base de façon fiable.",
   "Geprüft wurden doppelte und geschützte Leerzeichen, Leerzeichen am Zeilenende und mehrfach leere Absätze.":"Vérifiés : espaces doubles et insécables, espaces en fin de ligne et paragraphes vides répétés.",
   "Leere Notiz — anklicken zum Öffnen":"Note vide — cliquer pour ouvrir",
   "Seitenumbruch":"Saut de page",
@@ -5231,6 +5233,7 @@ fr:{
   "Die Zahl, die du hier einträgst, ist die Nummer, mit der die erste sichtbare Seite beginnt.":"Le nombre que vous saisissez ici est celui par lequel commence la première page visible."
 },
 es:{
+  "Für diese Sprache nicht möglich — das Wörterbuch führt Wortformen nicht verlässlich auf ein Grundwort zurück.":"No es posible para este idioma: el diccionario no reduce las formas de las palabras a una palabra base de forma fiable.",
   "Geprüft wurden doppelte und geschützte Leerzeichen, Leerzeichen am Zeilenende und mehrfach leere Absätze.":"Se revisaron espacios dobles y de no separación, espacios al final de línea y párrafos vacíos repetidos.",
   "Leere Notiz — anklicken zum Öffnen":"Nota vacía — clic para abrir",
   "Seitenumbruch":"Salto de página",
@@ -6354,6 +6357,7 @@ es:{
   "Die Zahl, die du hier einträgst, ist die Nummer, mit der die erste sichtbare Seite beginnt.":"El número que introduces aquí es el número por el que empieza la primera página visible."
 },
 pt:{
+  "Für diese Sprache nicht möglich — das Wörterbuch führt Wortformen nicht verlässlich auf ein Grundwort zurück.":"Não é possível neste idioma — o dicionário não reduz as formas das palavras a uma palavra base de modo confiável.",
   "Geprüft wurden doppelte und geschützte Leerzeichen, Leerzeichen am Zeilenende und mehrfach leere Absätze.":"Foram verificados espaços duplos e não separáveis, espaços no fim da linha e parágrafos vazios repetidos.",
   "Leere Notiz — anklicken zum Öffnen":"Nota vazia — clique para abrir",
   "Seitenumbruch":"Quebra de página",
@@ -7477,6 +7481,7 @@ pt:{
   "Die Zahl, die du hier einträgst, ist die Nummer, mit der die erste sichtbare Seite beginnt.":"O número que você insere aqui é o número com que a primeira página visível começa."
 },
 pl:{
+  "Für diese Sprache nicht möglich — das Wörterbuch führt Wortformen nicht verlässlich auf ein Grundwort zurück.":"Niemożliwe dla tego języka — słownik nie sprowadza form wyrazów niezawodnie do formy podstawowej.",
   "Geprüft wurden doppelte und geschützte Leerzeichen, Leerzeichen am Zeilenende und mehrfach leere Absätze.":"Sprawdzono podwójne i nierozdzielające spacje, spacje na końcu wiersza oraz powtarzające się puste akapity.",
   "Leere Notiz — anklicken zum Öffnen":"Pusta notatka — kliknij, aby otworzyć",
   "Seitenumbruch":"Podział strony",
@@ -8600,6 +8605,7 @@ pl:{
   "Die Zahl, die du hier einträgst, ist die Nummer, mit der die erste sichtbare Seite beginnt.":"Liczba, którą tu wpiszesz, to numer, od którego zaczyna się pierwsza widoczna strona."
 },
 it:{
+  "Für diese Sprache nicht möglich — das Wörterbuch führt Wortformen nicht verlässlich auf ein Grundwort zurück.":"Non possibile per questa lingua: il dizionario non riconduce in modo affidabile le forme delle parole a una parola base.",
   "Leere Notiz — anklicken zum Öffnen":"Nota vuota — clicca per aprire",
   "Seitenumbruch":"Interruzione di pagina",
   "Überschriften wiederholen":"Ripeti righe di intestazione",
@@ -9733,6 +9739,7 @@ it:{
   "Die Zahl, die du hier einträgst, ist die Nummer, mit der die erste sichtbare Seite beginnt.":"Il numero che inserisci qui è quello con cui inizia la prima pagina visibile."
 },
 tr:{
+  "Für diese Sprache nicht möglich — das Wörterbuch führt Wortformen nicht verlässlich auf ein Grundwort zurück.":"Bu dil için mümkün değil — sözlük sözcük biçimlerini güvenilir şekilde köklerine indiremiyor.",
   "Geprüft wurden doppelte und geschützte Leerzeichen, Leerzeichen am Zeilenende und mehrfach leere Absätze.":"Çift ve bölünmez boşluklar, satır sonundaki boşluklar ve tekrarlanan boş paragraflar denetlendi.",
   "Leere Notiz — anklicken zum Öffnen":"Boş not — açmak için tıklayın",
   "Seitenumbruch":"Sayfa sonu",
@@ -25834,7 +25841,16 @@ function repDictBereit(){return !!(SPELL&&SPELL.lang===S.settings.lang&&SPELL.en
    fragt die Leiste hier nach und graut ihn aus. Geprueft wird die Faehigkeit,
    nicht die Sprache: bekaeme Italienisch je eine richtige .aff, wirkte der
    Haken sofort, ohne dass hier etwas zu aendern waere. */
-function repStammMoeglich(){return repDictBereit()&&SPELL.eng.affixe>0}
+/* Türkisch hat Affixregeln, aber die Rückführung taugt nicht (gemessen
+   2026-11-27): „kalemin“, „kalfa“, „kalite“, „kalıp“ werden alle zu „kal“,
+   „önce“ und „öyle“ zu „ö“, „akımı“/„araya“/„ancak“ zu „a“. Die Leiste
+   fasste damit Wörter zusammen, die nichts miteinander zu tun haben. Das
+   Wörterbuch zerlegt agglutinierte Formen bis auf Silben; ein Stamm im
+   Sinn der Leiste kommt dabei nicht heraus. Darum hier wie bei Italienisch
+   ausgegraut — diesmal über die Sprache, weil die Fähigkeit nicht fehlt,
+   sondern falsch liefert. */
+const REP_STAMM_UNBRAUCHBAR=new Set(["tr"]);
+function repStammMoeglich(){return repDictBereit()&&SPELL.eng.affixe>0&&!REP_STAMM_UNBRAUCHBAR.has(SPELL.lang)}
 function repStamm(w){
   if(!repOpt.flex||!repStammMoeglich())return w.toLowerCase();
   const s=SPELL.eng.stem(w);
@@ -25920,6 +25936,7 @@ function drawRep(){
   const bereit=repDictBereit();
   /* Woerterbuch liegt vor, kann aber keine Formen zurueckfuehren */
   const ohneFormen=bereit&&!repStammMoeglich();
+  const unbrauchbar=bereit&&REP_STAMM_UNBRAUCHBAR.has(SPELL.lang);
   if(ohneFormen)repOpt.flex=false;
   if(repOpt.flex===null)repOpt.flex=repStammMoeglich();
   box.innerHTML=`<div class="repside-resize" id="repResize" title="${tr("Breite ziehen")}"></div>
@@ -25928,10 +25945,10 @@ function drawRep(){
     <div class="rbody">
       <div class="repopt">
         <label class="${ohneFormen?"aus":""}" title="${esc(ohneFormen
-          ?tr("Das Wörterbuch dieser Sprache besteht aus fertigen Wortformen und kennt keine Regeln, um sie zurückzuführen.")
+          ?(unbrauchbar?tr("Für diese Sprache nicht möglich — das Wörterbuch führt Wortformen nicht verlässlich auf ein Grundwort zurück."):tr("Das Wörterbuch dieser Sprache besteht aus fertigen Wortformen und kennt keine Regeln, um sie zurückzuführen."))
           :tr("zählt Haus, Hauses und Häuser als ein Wort"))}">
 <input type="checkbox" id="repFlex" ${repOpt.flex&&bereit&&!ohneFormen?"checked":""} ${ohneFormen?"disabled":""}>${tr("Wortformen zusammenfassen")}</label>
-        ${ohneFormen?`<div class="repwarum">${tr("Für diese Sprache nicht möglich — das Wörterbuch kennt keine Wortformen.")}</div>`:""}
+        ${ohneFormen?`<div class="repwarum">${unbrauchbar?tr("Für diese Sprache nicht möglich — das Wörterbuch führt Wortformen nicht verlässlich auf ein Grundwort zurück."):tr("Für diese Sprache nicht möglich — das Wörterbuch kennt keine Wortformen.")}</div>`:""}
         <label>${tr("Mindestens")} <input type="number" id="repMin" min="2" max="99" value="${repOpt.min}"> ${tr("Vorkommen")}</label>
         <label>${tr("Mindestlänge")} <input type="number" id="repLen" min="2" max="20" value="${repOpt.len}"></label>
         <label title="${esc(tr("Artikel, Pronomen und Präpositionen stehen sonst oben in der Liste"))}">

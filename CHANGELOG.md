@@ -97,7 +97,11 @@ immer genau einen Commit, der sie anfasst.
   (`suchKlein()`, Hilfe-Suche, Index, Befehlspalette): „İÇİNDEKİLER“ fand
   vorher nichts, weil `toLowerCase` aus İ ein i mit Kombinationspunkt macht.
   Der Hilfe-Index schreibt den Anfangsbuchstaben nach der Hilfesprache groß
-  („İçindekiler“ statt „Içindekiler“).
+  („İçindekiler“ statt „Içindekiler“). **„Wortformen zusammenfassen“ ist
+  für Türkisch ausgegraut** (`REP_STAMM_UNBRAUCHBAR`): Das Wörterbuch führt
+  „kalemin“, „kalfa“, „kalite“, „kalıp“ alle auf „kal“ zurück, „önce“ und
+  „öyle“ auf „ö“ — die Leiste fasste Unverwandtes zusammen (aufgefallen
+  beim Aufnehmen der türkischen Store-Bilder). Eigene Begründung im Panel.
 
 - **Türkisch als Prüfsprache** (Tom, 2026-11-27): Rechtschreibung mit dem Wörterbuch aus LibreOffice (TDD, MPL 2.0,
   `dict/tr.*`, 38 MB) — **nicht im Paket**, wie das deutsche beim ersten
