@@ -45,6 +45,8 @@ immer genau einen Commit, der sie anfasst.
 
 ## Unveröffentlicht
 
+## 1.7.2 — freigegeben 2026-12-02
+
 ### Behoben
 
 - **Markierte leere Tabellenzellen waren unsichtbar** (Tom, 2026-12-01):
