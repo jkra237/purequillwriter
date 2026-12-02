@@ -931,6 +931,20 @@ body.hfmode #editor{opacity:.45;transition:opacity .18s}
    Word hängt den Einzug nicht an die Schriftgröße —, mit dem Zoom
    skaliert wie die Schriftgrößen. Bis 1.3 waren es 1,5 em, halb so weit. */
 :is(#editor,.pvedit) ul,:is(#editor,.pvedit) ol{margin:0 0 .82em;padding-left:calc(1.27cm * var(--zoom,1))}
+/* Zwei gleiche Aufzählungen direkt untereinander sind eine (Tom, 2026-12-01):
+   listenOrdnen() fügt sie beim Speichern und Laden zusammen, im Editor
+   standen sie bis dahin mit dem Abstand nach einer Liste da — nach Rücktaste
+   am Anfang eines Eintrags (erst Punkt weg, dann an den Eintrag davor) blieb
+   eine Lücke, die nach dem nächsten Öffnen verschwunden wäre. Nur Anzeige,
+   kein Eingriff in den Text: so bleibt Rückgängig unberührt (ein eigener
+   Schritt dafür setzte an einer Überschrift den Text doppelt ein). Dieselben
+   Bedingungen wie listenOrdnen() für Aufzählungen: gleicher Stil.
+   Nummerierungen bleiben getrennt sichtbar, dort entscheidet das Weiterzählen. */
+:is(#editor,.pvedit) ul:not([data-ls]):has(+ul:not([data-ls])),
+:is(#editor,.pvedit) ul[data-ls="kreis"]:has(+ul[data-ls="kreis"]),
+:is(#editor,.pvedit) ul[data-ls="quadrat"]:has(+ul[data-ls="quadrat"]),
+:is(#editor,.pvedit) ul[data-ls="strich"]:has(+ul[data-ls="strich"]),
+:is(#editor,.pvedit) ul[data-ls="haken"]:has(+ul[data-ls="haken"]){margin-bottom:0}
 /* Drei Zitatstile, gewählt je Zitat — über Format → Zitat oder das
    Absatzformat-Feld der Werkzeugleiste. Der Stil steht als
    data-qs am <blockquote> selbst, nicht am Dokument: dadurch lassen sich in
@@ -2030,6 +2044,7 @@ body.focus .outline{display:none}
   outline:1px solid color-mix(in srgb,var(--stamp) 55%,transparent)}
 .tabanfasser{position:absolute;z-index:4;width:13px;height:13px;display:flex;align-items:center;justify-content:center;cursor:pointer;
   background:var(--paper);color:var(--ink-soft);border:1px solid var(--ink-soft);border-radius:2px}
+#paper.zellzug #editor table ::selection,#paper.zellzug #editor table::selection{background:transparent}
 @media print{.zselbox,.tabanfasser{display:none!important}}
 .tabhilfetip{position:fixed;transform:translateX(-50%);background:var(--ink);color:var(--paper);font:12px/1.3 var(--ui);
   padding:3px 8px;border-radius:5px;z-index:91;pointer-events:none;white-space:pre}
@@ -11986,6 +12001,8 @@ function drawWrite(){
     if(acListe&&(e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==="z"
       &&acListeZuruecknehmen()){e.preventDefault();return}
     if(e.key==="Backspace"&&!e.shiftKey&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&listenPunktWeg()){e.preventDefault();return}
+    if((e.key==="Backspace"||e.key==="Delete")&&!e.shiftKey&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&listenVerbinden(e.key)){e.preventDefault();return}
+    if(e.key==="Enter"&&!e.shiftKey&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&listenEnterLeer()){e.preventDefault();return}
     if((e.key==="Backspace"||e.key==="Delete")&&!e.shiftKey&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&umbruchWeg(ed,e.key)){e.preventDefault();return}
     if(!/^(Shift|Control|Alt|Meta)$/.test(e.key))umbruchAbwaehlen(ed);
     if((e.key==="Backspace"||e.key==="Enter")&&!e.shiftKey&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&tabRandTaste(ed,e.key)){e.preventDefault();return}
@@ -12290,6 +12307,29 @@ function drawWrite(){
 }
 function placeCaretEnd(el){const r=document.createRange();r.selectNodeContents(el);r.collapse(false);
   const s=getSelection();s.removeAllRanges();s.addRange(r)}
+/* Chrome schreibt beim Verbinden über eine Listengrenze (Rücktaste am
+   Anfang eines Listenpunkts oder Absatzes, Entf am Ende, Markierung über
+   Absatz und Liste) die Grundschrift des Editors als Inline-Stil in den
+   Text: color:var(--ink) und font-size:calc(var(--fs,12pt) * var(--zoom))
+   (Listen-Prüfung 2026-12-01, werkzeuge/pruefen/listen-tasten.cjs). Die
+   standen dann im gespeicherten Dokument, und in einer Überschrift hielten
+   sie den Text auf Fließtextgröße. Kein Nutzer setzt diese Werte — eigene
+   Farben sind Hex, eigene Größen calc(Npt * var(--zoom,1)) —, darum dürfen
+   sie überall weg. blockGrenzeLoeschen() fängt die Absatz-Fälle schon
+   vorher ab, Listen nimmt es aus; das hier ist das Netz dahinter.
+   Lebend nur die Angaben entfernen (ein Auspacken der Spans wäre ein
+   Eingriff, den Rückgängig nicht kennt), beim Speichern auch auspacken. */
+const CHROME_STIL=[["color","var(--ink)"],["font-size","calc(var(--fs,12pt)*var(--zoom))"]];
+function chromeStilWeg(root,auspacken){
+  root.querySelectorAll("[style*='var(--ink)'],[style*='var(--fs']").forEach(el=>{
+    for(const [p,v] of CHROME_STIL)if(el.style.getPropertyValue(p).replace(/\s+/g,"")===v)el.style.removeProperty(p);
+    if(!el.getAttribute("style").trim()){el.removeAttribute("style");if(auspacken&&el.tagName==="SPAN"&&!el.attributes.length)unwrap(el)}
+  });
+}
+document.addEventListener("input",e=>{
+  const ed=$("#editor");if(!ed||e.target!==ed||!/^(delete|insert)/.test(e.inputType||""))return;
+  chromeStilWeg(ed,false);
+});
 function flush(){if(zmAn)return;const ed=$("#editor");if(ed&&ed.dataset.docId===S.active){const d=doc();
   const c=ed.cloneNode(true);
   c.querySelectorAll("figure.fig,.pgbreak.sel").forEach(f=>f.classList.remove("sel"));
@@ -12305,6 +12345,7 @@ function flush(){if(zmAn)return;const ed=$("#editor");if(ed&&ed.dataset.docId===
     const p=s.parentNode;while(s.firstChild)p.insertBefore(s.firstChild,s);p.removeChild(s)});
   c.querySelectorAll(".cleanp").forEach(p=>p.classList.remove("cleanp","cur"));
   listenOrdnen(c);
+  chromeStilWeg(c,true);
   c.normalize();
   d.html=c.innerHTML;
   /* Titel aus dem bereinigten HTML, nicht aus dem lebenden Editor: dort steht
@@ -12600,11 +12641,84 @@ function blockAnwenden(wert){
   const [tag,qs]=String(wert).split(":");
   if(tag==="blockquote"){applyQuote(qs||"");return}
   if(S.mode!=="write"){setMode("write");setTimeout(()=>blockAnwenden(wert),60);return}
-  $("#editor").focus();
+  const ed=$("#editor");ed.focus();
+  const kopf=tag==="titel"||tag==="untertitel"||/^h[1-6]$/.test(tag);
+  /* Listenpunkte werden erst Absätze (2026-12-01): formatBlock legte die
+     Liste sonst in die Überschrift (<h2><ul><li>…), was das Speichern
+     wieder zerlegte — die Überschrift stand dann leer da. Wie „Punkt weg“:
+     Unterpunkte erst ganz hinaus, dann aus der Liste. */
+  if(kopf){
+    const sel=getSelection(),lis=sel.rangeCount?bereichLis(ed,sel.getRangeAt(0)):[];
+    if(lis.length){const ps=[],pos0=textPos(ed),eng=sel.getRangeAt(0).collapsed;
+      lis.forEach(li=>{while(li.parentElement&&li.parentElement.parentElement&&li.parentElement.parentElement.tagName==="LI"){if(!liAusruecken(li))break}
+        const p=liZuAbsatz(li);if(p)ps.push(p)});
+      listenOrdnen(ed);
+      /* Der Text bleibt derselbe, also dieselbe Textstelle; ohne Text (leerer
+         Punkt) die Absätze selbst */
+      if(ps.length){if(eng&&ps[0].textContent)setzeTextPos(ed,pos0);
+        else{const r=document.createRange(),z=ps[ps.length-1];r.setStart(ps[0],0);r.setEnd(z,z.childNodes.length);sel.removeAllRanges();sel.addRange(r)}}}
+  }
+  let neu=null;
   if(tag==="p")fliesstext();
   else if(tag==="titel"||tag==="untertitel"){fliesstext();fvSetzen(tag)}
-  else{document.execCommand("formatBlock",false,tag);fvSetzen("")}
+  else{neu=absatzTagSetzen(ed,tag);
+    if(!neu){
+      /* Nach formatBlock steht die Auswahl nicht mehr im Text (gemessen
+         2026-12-01): Textstelle vorher merken, danach wieder setzen — sonst
+         fand sich die Überschrift nicht und die Marke war weg */
+      const pos=textPos(ed);
+      document.execCommand("formatBlock",false,tag);
+      if(pos)setzeTextPos(ed,pos);
+      const s=getSelection(),n=s.anchorNode&&(s.anchorNode.nodeType===1?s.anchorNode:s.anchorNode.parentElement);
+      let h=n&&n.closest("h1,h2,h3,h4,h5,h6");
+      /* Marke am Blockanfang: die Textstelle ist auch das Ende des Blocks davor */
+      if(!h&&n){const b=[...ed.querySelectorAll("h1,h2,h3,h4,h5,h6")].find(x=>{const q=document.createRange();q.setStart(ed,0);q.setEndBefore(x);return q.toString().length===pos[0]});
+        if(b){h=b;const q=document.createRange();q.setStart(b,0);q.collapse(true);s.removeAllRanges();s.addRange(q)}}
+      if(h&&ed.contains(h))neu=[h]}
+    fvSetzen("")}
+  /* Wie Word: die Überschrift bringt ihre Größe mit (Tom, 2026-12-01:
+     „Überschrift 2“ blieb klein). Feste Größen im Text — aus eingefügtem
+     Web-Text, aus Chromes Verbinden, von Hand — hielten sie auf
+     Fließtextgröße; sie fallen weg. Farbe, Fett, Kursiv bleiben. */
+  if(kopf)(neu||selectedBlocks()).filter(b=>/^H[1-6]$/.test(b.tagName)||b.dataset.fv).forEach(b=>{
+    [b,...b.querySelectorAll("[style]")].forEach(el=>{if(!el.getAttribute("style"))return;
+      el.style.removeProperty("font-size");if(!el.getAttribute("style").trim())el.removeAttribute("style")});
+    chromeStilWeg(b,true);
+    b.querySelectorAll("span").forEach(s=>{if(!s.attributes.length)unwrap(s)});
+  });
   dirty=true;queuePaginate();drawStatus();syncToolbarState();
+}
+/* Absätze und Überschriften der Auswahl bekommen ein anderes Tag — statt
+   formatBlock (2026-12-01): Chrome machte aus mehreren markierten Absätzen
+   EINE Überschrift mit Zeilenumbrüchen („Eins<br>Zwei<br>Drei“), Word macht
+   jeden Absatz zur Überschrift. Und nach formatBlock stand die Auswahl so,
+   dass die Absätze nicht mehr zu finden waren. Attribute (Ausrichtung,
+   Abstände, Titel-Kennung räumt fvSetzen danach) bleiben, die Marke bleibt
+   an ihrer Textstelle. Nur ganze Blöcke auf oberster Ebene; in Zellen,
+   Zitaten usw. bleibt es bei formatBlock (null zurück). */
+function absatzTagSetzen(ed,tag){
+  const sel=getSelection();if(!sel.rangeCount)return null;
+  const r=sel.getRangeAt(0);
+  const bl=[...ed.children].filter(b=>{try{return r.intersectsNode(b)}catch(e){return false}});
+  if(bl.length<2||bl.some(b=>!/^(P|H[1-6])$/.test(b.tagName)))return null;
+  const pos=textPos(ed),neu=[];
+  bl.forEach(b=>{
+    if(b.tagName===tag.toUpperCase()){neu.push(b);return}
+    const n=document.createElement(tag);
+    [...b.attributes].forEach(a=>n.setAttribute(a.name,a.value));
+    while(b.firstChild)n.appendChild(b.firstChild);
+    b.replaceWith(n);neu.push(n);
+  });
+  setzeTextPos(ed,pos);
+  return neu;
+}
+/* Die Listenpunkte, die eine Auswahl berührt (bei bloßer Marke: der eine) */
+function bereichLis(ed,r){
+  const s=new Set(),dazu=n=>{n=n&&(n.nodeType===1?n:n.parentElement);const li=n&&n.closest("li");if(li&&ed.contains(li))s.add(li)};
+  dazu(r.startContainer);dazu(r.endContainer);
+  if(!r.collapsed){const wurzel=r.commonAncestorContainer.nodeType===1?r.commonAncestorContainer:r.commonAncestorContainer.parentNode;
+    const tw=document.createTreeWalker(wurzel,NodeFilter.SHOW_TEXT);let t;while(t=tw.nextNode())if(r.intersectsNode(t)&&t.data.trim())dazu(t)}
+  return [...s].sort((a,b)=>a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1);
 }
 /* Titel/Untertitel an den markierten Absätzen setzen ("" nimmt sie weg) */
 function fvSetzen(fv){
@@ -24490,10 +24604,41 @@ function randAusgleich(root){
   const css=werte.map(w=>'#editor [data-rk="'+w+'"]::after{margin-top:-'+w+'px}').join("");
   if(werte.length&&st.textContent!==css)st.textContent=css;
 }
+/* Eine Tabellenzeile, die länger als eine Seite ist, über die Seiten
+   teilen: in jeder Zelle rückt der erste Listenpunkt oder Absatz, der über
+   das Seitenende ragt (oder im Seitenabstand beginnt), per margin-top an den
+   Anfang der nächsten Seite — wie die Listen außerhalb von Tabellen (pgli),
+   reine Anzeige: pgliWeg() nimmt pgli/pgzell wieder ab, flush() und der
+   Druck sehen sie nie. Gemessen wird nach jedem Schieben neu, die
+   folgenden Einheiten stehen dann tiefer. Eine einzelne Einheit länger
+   als eine Seite bleibt stehen wie ein überlanger Absatz. */
+function zeileTeilen(r,{edTop,stride,oben,contentHOf}){
+  const einheiten=box=>{const aus=[];
+    [...box.children].forEach(k=>{
+      if(LISTE_TAG.test(k.tagName))[...k.children].forEach(li=>{if(li.tagName!=="LI")return;aus.push(li);
+        [...li.children].filter(x=>LISTE_TAG.test(x.tagName)).forEach(u=>aus.push(...einheiten({children:[u]})))});
+      else if(k.nodeType===1&&k.tagName!=="BR")aus.push(k);
+    });return aus};
+  [...r.cells].forEach(c=>{
+    einheiten(c).forEach(e=>{
+      const er=e.getBoundingClientRect(),top=er.top-edTop;
+      const unter=e.tagName==="LI"?[...e.children].find(x=>LISTE_TAG.test(x.tagName)):null;
+      const h=(unter?unter.getBoundingClientRect().top:er.bottom)-er.top;
+      const pp=Math.max(0,Math.floor(top/stride)),ende=pp*stride+oben(pp)+contentHOf(pp);
+      if(top+h<=ende+0.5||h>contentHOf(pp+1))return;
+      const ziel=(pp+1)*stride+oben(pp+1);
+      e.classList.add(e.tagName==="LI"?"pgli":"pgzell");
+      const base=parseFloat(e.style.marginTop)||0;
+      e.style.marginTop=(base+(ziel-top))+"px";
+      const rest=ziel-(e.getBoundingClientRect().top-edTop);
+      if(Math.abs(rest)>0.5)e.style.marginTop=(base+(ziel-top)+rest)+"px";
+    });
+  });
+}
 function pgliWeg(root){
   root.querySelectorAll("[data-rk]").forEach(e=>e.removeAttribute("data-rk"));
-  root.querySelectorAll("li.pgli").forEach(li=>{
-    li.style.removeProperty("margin-top");li.classList.remove("pgli");
+  root.querySelectorAll("li.pgli,.pgzell").forEach(li=>{
+    li.style.removeProperty("margin-top");li.classList.remove("pgli","pgzell");
     if(!li.getAttribute("class"))li.removeAttribute("class");
     if(!li.getAttribute("style"))li.removeAttribute("style");
   });
@@ -24668,7 +24813,12 @@ function paginate(){
              so — gemessen an 24 Tabellen, davon 12 knapp an der Grenze: mit
              0 px alle gleich, mit 6 px zeigte der Bildschirm dort eine Zeile
              weniger als der Druck. */
-          if(rt+rh<=pp*stride+oben(pp)+contentHOf(pp)||rh>contentHOf(pp+1))return;
+          if(rt+rh<=pp*stride+oben(pp)+contentHOf(pp))return;
+          /* Länger als eine ganze Seite: wandern hilft nicht, die Zeile wird
+             wie in Word über die Seiten geteilt (Tom, 2026-12-01: eine lange
+             Liste in einer Zelle lief durch Fußzeile und Seitenabstand, der
+             Text verschwand darunter — „das darf nie passieren“). */
+          if(rh>contentHOf(pp+1)){zeileTeilen(r,{edTop,stride,oben,contentHOf});return}
           const ziel=(pp+1)*stride+mt;
           if(i===0){
             const base=parseFloat(getComputedStyle(b).marginTop)||0;
@@ -24774,7 +24924,10 @@ function paginate(){
      Textkörper). Der Druck bricht genau dort um (druckWieSchirm). Seiten,
      die mitten in einem überlangen Block beginnen, fehlen in der Liste. */
   seitenAnfaenge=[];
-  for(const b of [...blocks,...ed.querySelectorAll("tr:not(.pgzeile)"),...ed.querySelectorAll("li")]){
+  /* Absätze in Tabellenzellen dazu (2026-12-01): eine Zeile länger als eine
+     Seite teilt zeileTeilen() zwischen ihnen, der Druck muss dort mitgehen */
+  for(const b of [...blocks,...ed.querySelectorAll("tr:not(.pgzeile)"),...ed.querySelectorAll("li"),
+    ...ed.querySelectorAll("td > :not(ul):not(ol):not(br),th > :not(ul):not(ol):not(br)")]){
     const t=b.getBoundingClientRect().top-edTop,k=Math.round(t/stride);
     if(k>=1&&Math.abs(t-(k*stride+oben(k)))<=2)seitenAnfaenge.push(b);
   }
@@ -25298,6 +25451,19 @@ function listenOrdnen(root){
     while(l.nextSibling)nach.appendChild(l.nextSibling);
     p.after(l);l.after(nach);geaendert=true;
   });
+  /* Enter am Ende eines Punkts mit Unterpunkten (Listen-Prüfung E11,
+     2026-12-01): Chrome legt den neuen Punkt als <li><br><ul>…</ul></li> an
+     und lässt das <br> stehen, wenn man dort tippt — X<br><ul>. Am
+     Bildschirm unsichtbar (ein <br> vor einem Block bricht keine Zeile),
+     aber Ballast im Dokument. Herausnehmen nur, wo davor Inhalt steht —
+     ein <br> allein hält den leeren Punkt offen, eines nach einem <br>
+     ist eine gewollte Leerzeile. Im Editor bleibt es: dort herausgenommen
+     verschluckte Rückgängig einen Schritt (Enter und Buchstabe zusammen). */
+  root.querySelectorAll("li>br").forEach(br=>{
+    const nb=(k,w)=>{k=k[w];while(k&&k.nodeType===3&&!k.data.trim())k=k[w];return k};
+    const n=nb(br,"nextSibling"),v=nb(br,"previousSibling");
+    if(n&&LISTE_TAG.test(n.nodeName)&&v&&v.nodeName!=="BR"){br.remove();geaendert=true}
+  });
   /* Zwei gleiche Listen direkt hintereinander — übrig, wenn ein Absatz
      zwischen ihnen wieder verschwindet — werden eine: Aufzählungen gleichen
      Stils immer, Nummerierungen nur, wenn die zweite genau weiterzählt. */
@@ -25507,13 +25673,89 @@ function listenPunktWeg(){
   if(!li||!ed.contains(li))return false;
   const vor=document.createRange();vor.setStart(li,0);vor.setEnd(r.startContainer,r.startOffset);
   if(vor.toString()!==""||vor.cloneContents().querySelector("img"))return false;
-  if(li.parentElement.parentElement&&li.parentElement.parentElement.tagName==="LI"){
-    const m=merkeMarke();liAusruecken(li);setzeMarke(m);nachListe();return true}
-  const p=liZuAbsatz(li);if(!p)return false;
-  listenOrdnen(ed);
-  const nr=document.createRange();nr.setStart(p,0);nr.collapse(true);sel.removeAllRanges();sel.addRange(nr);
+  return listenPunktSchritt(li);
+}
+/* Rücktaste am Anfang eines Absatzes zwischen zwei gleichen Listen (oder
+   Entf am Ende des letzten Punkts davor): Chrome hängt den Absatz an den
+   letzten Punkt, die zwei Listen blieben aber getrennt stehen — erst
+   listenOrdnen() beim Speichern fügte sie zusammen, bis dahin verdeckte nur
+   CSS die Lücke. Jetzt ein Schritt wie in Word: Absatz an den (innersten)
+   letzten Punkt, Listen sofort zusammen (2026-12-01; vorher verworfen, weil
+   schrittEnde Listen an einer Überschrift falsch einsetzte). */
+function listenVerbinden(taste){
+  const ed=$("#editor"),sel=getSelection();
+  if(!ed||!sel.rangeCount||!sel.isCollapsed)return false;
+  const r=sel.getRangeAt(0);let n=r.startContainer;n=n.nodeType===1?n:n.parentElement;
+  const letzterLi=l=>{let li=l.lastElementChild;
+    while(li&&li.lastElementChild&&LISTE_TAG.test(li.lastElementChild.tagName)&&li.lastElementChild.lastElementChild)li=li.lastElementChild.lastElementChild;
+    return li&&li.tagName==="LI"?li:null};
+  let p,vorL;
+  if(taste==="Backspace"){
+    p=n&&n.closest("p");if(!p||p.parentElement!==ed)return false;
+    const vor=document.createRange();vor.setStart(p,0);vor.setEnd(r.startContainer,r.startOffset);
+    if(vor.toString()!==""||vor.cloneContents().querySelector("img"))return false;
+    vorL=p.previousElementSibling;
+  }else{
+    const li=n&&n.closest("li");if(!li)return false;
+    vorL=li.closest("ul,ol");while(vorL&&vorL.parentElement!==ed)vorL=vorL.parentElement.closest("ul,ol");
+    if(!vorL||letzterLi(vorL)!==li)return false;
+    const nach=document.createRange();nach.setStart(r.startContainer,r.startOffset);nach.setEnd(li,li.childNodes.length);
+    if(nach.toString()!==""||[...nach.cloneContents().childNodes].some(k=>k.nodeType===1&&(LISTE_TAG.test(k.tagName)||k.querySelector&&k.querySelector("img"))))return false;
+    p=vorL.nextElementSibling;if(!p||p.tagName!=="P")return false;
+  }
+  const nachL=p.nextElementSibling;
+  if(!vorL||!nachL||!LISTE_TAG.test(vorL.tagName)||vorL.tagName!==nachL.tagName)return false;
+  const ziel=letzterLi(vorL);if(!ziel)return false;
+  return einSchritt(()=>{
+    /* Platzhalter-<br> fallen weg: am Ende des Punkts, und ein leerer Absatz bringt keins mit */
+    const kids=[...p.childNodes];const leer=!p.textContent&&!p.querySelector("img");
+    const zl=ziel.lastChild;if(zl&&zl.nodeName==="BR"&&(!leer||ziel.textContent))zl.remove();
+    const stelle=ziel.childNodes.length;
+    if(!leer)kids.forEach(k=>ziel.appendChild(k));
+    p.remove();listenOrdnen(ed);
+    /* Marke an die Nahtstelle; schrittEnde merkt sie als Textstelle */
+    if(ziel.isConnected){const nr=document.createRange();nr.setStart(ziel,Math.min(stelle,ziel.childNodes.length));nr.collapse(true);sel.removeAllRanges();sel.addRange(nr)}
+  });
+}
+/* Als Rückgängig-Schritt (Listen-Prüfung 2026-12-01): vorher änderten
+   Ausrücken und „Punkt weg“ den Text direkt, Strg+Z sprang darüber hinweg
+   und nahm stattdessen das davor Getippte zurück. Die Marke wird im Schritt
+   gesetzt; schrittEnde merkt sie sich als Textstelle und setzt sie nach dem
+   Einsetzen wieder. */
+function listenPunktSchritt(li){
+  const ed=$("#editor");
+  const unter=li.parentElement.parentElement&&li.parentElement.parentElement.tagName==="LI";
+  if(!unter&&!(li.parentElement&&LISTE_TAG.test(li.parentElement.tagName)))return false;
+  const sel=getSelection();let pfad=null;
+  if(!einSchritt(()=>{
+    if(unter){const m=merkeMarke();liAusruecken(li);setzeMarke(m);return}
+    const p=liZuAbsatz(li);if(!p)return;
+    listenOrdnen(ed);
+    const nr=document.createRange();nr.setStart(p,0);nr.collapse(true);sel.removeAllRanges();sel.addRange(nr);
+    pfad=[];for(let k=p;k&&k!==ed;k=k.parentElement)pfad.unshift([...k.parentElement.children].indexOf(k));
+  }))return false;
+  /* schrittEnde setzt die Marke über die Textstelle zurück — der Anfang des
+     neuen Absatzes ist dieselbe Stelle wie das Ende des Punkts davor, und
+     dort landete sie: die nächste Rücktaste löschte dann dessen letzten
+     Buchstaben statt den Absatz anzuhängen. Darum über den Pfad zum Absatz. */
+  if(pfad){let z=ed;for(const i of pfad)z=z&&z.children[i];
+    if(z&&z.tagName==="P"){const nr=document.createRange();nr.setStart(z,0);nr.collapse(true);sel.removeAllRanges();sel.addRange(nr)}}
   nachListe();
   return true;
+}
+/* Enter in einem leeren Unterpunkt rückt ihn eine Ebene hinaus, wie Word
+   (Listen-Prüfung 2026-12-01: Chrome legte die Unterliste dabei direkt in
+   die Liste, <ul><li>…</li><ul>…</ul></ul>). Ein leerer Punkt auf oberster
+   Ebene bleibt Chrome überlassen, das beendet dort die Liste richtig. */
+function listenEnterLeer(){
+  const ed=$("#editor"),sel=getSelection();
+  if(!ed||!sel.rangeCount||!sel.isCollapsed)return false;
+  let n=sel.getRangeAt(0).startContainer;n=n.nodeType===1?n:n.parentElement;
+  const li=n&&n.closest("li");if(!li||!ed.contains(li))return false;
+  if(!(li.parentElement.parentElement&&li.parentElement.parentElement.tagName==="LI"))return false;
+  const eigen=[...li.childNodes].filter(k=>!LISTE_TAG.test(k.nodeName));
+  if(eigen.some(k=>k.nodeType===3?k.data.replace(/​/g,"").length:k.nodeName!=="BR"))return false;
+  return listenPunktSchritt(li);
 }
 /* Setzt Listenart und -stil in einem Schritt. Steht die Marke in einem
    normalen Absatz, wird daraus erst eine Liste; steht sie in einer Liste der
@@ -27353,13 +27595,26 @@ function zellAuswahlSetzen(t,zellen,art){
   zellAuswahlZeichnen();drawTblBar();
 }
 function zellAuswahlWeg(){if(!zellAuswahl)return;zellAuswahl=null;zellAuswahlZeichnen()}
+/* Auch eine gezogene Mausauswahl über mehrere Zellen wird so gezeichnet
+   (Tom, 2026-12-01): der Browser markiert leere Zellen nur als dünnen
+   Strich an der Absatzmarke — die Zellen waren ausgewählt (Verbinden ging),
+   aber man sah es nicht. Word füllt markierte Zellen ganz aus. Die
+   Browsermarkierung in diesen Zellen blendet #paper.zellzug aus, sonst lägen
+   Textmarkierung und Fläche übereinander. */
+function zellZugZellen(){
+  const sel=getSelection();if(!sel.rangeCount||sel.isCollapsed)return null;
+  const ed=$("#editor");if(!ed||S.mode!=="write"||!ed.contains(sel.anchorNode))return null;
+  const b=zellBereich();return b&&b.rect&&b.zellen.length>1?b.zellen:null;
+}
 function zellAuswahlZeichnen(){
   const paper=$("#paper");if(!paper)return;
   paper.querySelectorAll(".zselbox").forEach(b=>b.remove());
-  if(!zellAuswahl)return;
-  if(!zellAuswahl.zellen.every(td=>td.isConnected)){zellAuswahl=null;return}
+  if(zellAuswahl&&!zellAuswahl.zellen.every(td=>td.isConnected))zellAuswahl=null;
+  const zellen=zellAuswahl?zellAuswahl.zellen:zellZugZellen();
+  paper.classList.toggle("zellzug",!zellAuswahl&&!!zellen);
+  if(!zellen)return;
   const pr=paper.getBoundingClientRect();
-  zellAuswahl.zellen.forEach(td=>{const r=td.getBoundingClientRect(),b=document.createElement("div");b.className="zselbox";
+  zellen.forEach(td=>{const r=td.getBoundingClientRect(),b=document.createElement("div");b.className="zselbox";
     Object.assign(b.style,{left:(r.left-pr.left)+"px",top:(r.top-pr.top)+"px",width:r.width+"px",height:r.height+"px"});paper.appendChild(b)});
 }
 /* Was liegt unter dem Zeiger am Tabellenrand: Zeile, Spalte oder die ganze
@@ -27631,14 +27886,35 @@ function schrittEnde(st){
   /* Hinten kein fester Block mit eigenem Text (Bildunterschrift, Zelle):
      den hängte Chrome sonst zusätzlich an den folgenden Absatz */
   const eigenText=k=>!!k.querySelector("figcaption,td,th,[contenteditable=true]");
-  const randOk=(v,n,hinten)=>!!v&&!!n&&v.tagName===n.tagName&&(v.tagName==="P"||fest(v)&&fest(n)&&!(hinten&&(eigenText(v)||eigenText(n))));
+  /* Listen am Rand (2026-12-01): markiert man die Liste selbst, schachtelt
+     Chrome sie ineinander; markiert man vom Anfang ihres ersten bis zum Ende
+     ihres letzten Eintrags (liRand), ersetzt es sauber — gemessen mit
+     Überschrift davor, wo sonst kein Rand passte und der Befehl ohne
+     Rückgängig blieb (Strg+Z nahm dann den vorigen Schritt auf verändertem
+     Text zurück, der Text stand doppelt). Nur als zweite Wahl, wenn Absätze
+     und feste Blöcke keinen Rand hergeben. Gemessen geht auch ein Absatz,
+     an dessen Stelle eine Liste tritt. Beginnt die Markierung aber in einer
+     Liste, muss sie auch in einer enden — sonst hängt Chrome die folgenden
+     Absätze in die Liste (<ul><li/><p/></ul>). */
+  let mitListe=false;
+  const liste=k=>/^(UL|OL)$/.test(k.tagName)&&!!k.querySelector("li");
+  const liRand=(k,hinten)=>{let li=hinten?k.lastElementChild:k.firstElementChild;
+    while(hinten&&li&&li.lastElementChild&&/^(UL|OL)$/.test(li.lastElementChild.tagName)&&li.lastElementChild.lastElementChild)li=li.lastElementChild.lastElementChild;
+    return li&&li.tagName==="LI"?li:null};
+  const randOk=(v,n,hinten)=>!!v&&!!n&&(v.tagName===n.tagName&&(v.tagName==="P"||fest(v)&&fest(n)&&!(hinten&&(eigenText(v)||eigenText(n))))||
+    mitListe&&(liste(v)?liste(n)&&v.tagName===n.tagName&&!!liRand(v,hinten)&&!!liRand(n,hinten):v.tagName==="P"&&liste(n)));
   const passt=()=>{const lv=vorher.length-a-e,ln=nachK.length-a-e;if(lv<1||ln<1)return [false,false];
     const v0=vorher[a],n0=nachK[a],v1=vorher[vorher.length-1-e],n1=nachK[nachK.length-1-e];
     if(lv===1&&ln===1&&v0.tagName===n0.tagName&&/^H[1-6]$/.test(v0.tagName))return [true,true];
-    return [randOk(v0,n0,false),randOk(v1,n1,true)]};
+    /* Beginnt die Markierung in einer Liste, nimmt Chrome alles Eingesetzte
+       in diese Liste — also nur, wenn auch alles Neue Liste ist */
+    const inListe=mitListe&&liste(v0)&&!(liste(v1)&&nachK.slice(a,nachK.length-e).every(liste));
+    return [randOk(v0,n0,false),randOk(v1,n1,true)&&!inListe]};
   const a0=a,e0=e;
-  if(!gleich)for(;;){const [an,en]=passt();if(an&&en)break;
-    if(!an&&a>0)a--;else if(!en&&e>0)e--;else break}
+  const ausweichen=()=>{for(;;){const [an,en]=passt();if(an&&en)break;
+    if(!an&&a>0)a--;else if(!en&&e>0)e--;else break}};
+  if(!gleich){ausweichen();
+    if(!passt().every(Boolean)){a=a0;e=e0;mitListe=true;ausweichen()}}
   /* Ohne passenden Rand, meist am Dokumentanfang: dort steht eine
      Überschrift und davor kein Absatz zum Ausweichen. Chrome setzt an einer
      Überschrift als Rand alles in sie hinein (<h1><p>…</p></h1>), egal wie
@@ -27657,8 +27933,34 @@ function schrittEnde(st){
       if(!fuss.length&&e>0){e--;continue}
       break}
   }
+  /* Liste am Rand, die zu etwas anderem wird (Aufzählung aus, Rücktaste am
+     ersten Punkt), davor eine Überschrift oder der Dokumentanfang — oder
+     dahinter eine Überschrift oder das Dokumentende: dafür gibt es keine
+     Markierung, die Chrome sauber ersetzt (2026-12-01 sechs gemessen).
+     Dann erst einen leeren Hilfsabsatz neben die Liste setzen — mit
+     Browserbefehlen, die Chrome selbst sauber ausführt — und von ihm aus
+     ersetzen; er ist dann ein gewöhnlicher Absatz als Rand. Vorn nach einer
+     Überschrift: Enter am Ende der Überschrift; am Dokumentanfang: Enter am
+     Anfang des ersten Eintrags, den leeren Punkt entfernen; hinten: Enter am
+     Ende des letzten Eintrags, bis die Liste verlassen ist. Wie bei den
+     Überschriften bündelt schrittGruppen die Browserschritte zu einem. */
+  let hilfe=null;
+  if(!gleich&&!(a+e===vorher.length&&a+e===nachK.length&&(kopf.length||fuss.length))&&!passt().every(Boolean)){
+    /* Hier wäre sonst Schluss (kein Rand); die Überschriften-Teile verwerfen */
+    kopf.length=0;fuss.length=0;eG=null;a=a0;e=e0;mitListe=true;
+    const pl=k=>!!k&&(k.tagName==="P"||liste(k));
+    const vornGeht=()=>{const v=vorher[a],n=nachK[a];
+      return liste(v)?pl(n)&&(a===0||/^H[1-6]$/.test(vorher[a-1].tagName)):randOk(v,n,false)};
+    const hintenGeht=()=>{const v=vorher[vorher.length-1-e],n=nachK[nachK.length-1-e];
+      return randOk(v,n,true)||liste(v)&&pl(n)&&!!liRand(v,true)};
+    for(;;){if(vorher.length-a-e<1||nachK.length-a-e<1)break;
+      const vo=vornGeht(),hi=hintenGeht();
+      if(vo&&hi){const v1=vorher[vorher.length-1-e];
+        hilfe={vorn:liste(vorher[a]),hinten:liste(v1)&&!randOk(v1,nachK[nachK.length-1-e],true)};break}
+      if(!vo&&a>0)a--;else if(!hi&&e>0)e--;else break}
+  }
   const ohneRest=a+e===vorher.length&&a+e===nachK.length;
-  if(!gleich&&!(ohneRest&&(kopf.length||fuss.length))&&!passt().every(Boolean)){
+  if(!gleich&&!hilfe&&!(ohneRest&&(kopf.length||fuss.length))&&!passt().every(Boolean)){
     /* Am Dokumentanfang oder -ende ohne passenden Rand: so lassen wie bisher */
     console.info("Schritt: kein passender Rand, ohne Rückgängig");return fertig();
   }
@@ -27688,12 +27990,41 @@ function schrittEnde(st){
   jetzt.slice(aG,vorher.length-eG).forEach(k=>{k.querySelectorAll(SCHRITT_MARKEN).forEach(m=>{const p=m.parentNode;m.replaceWith(...m.childNodes);p.normalize()});
     SCHRITT_KLASSEN.forEach(x=>k.classList.remove(x));if(k.getAttribute("class")==="")k.removeAttribute("class")});
   ed.focus();
-  const staende=[];let n=0,laenge=vorher.length;
+  const staende=[];let n=0,laenge=vorher.length,hn=0;
+  if(hilfe){
+    const marke=(knoten,ende)=>{const r=document.createRange();r.selectNodeContents(knoten);r.collapse(!ende);sel.removeAllRanges();sel.addRange(r)};
+    const befehl=(c,w)=>{document.execCommand(c,false,w);hn++;staende.push(schrittSig(ed))};
+    const leerP=k=>!!k&&k.tagName==="P"&&!k.textContent&&![...k.querySelectorAll("*")].some(x=>!/^(BR|B|I|U|S|EM|STRONG|SPAN)$/.test(x.tagName));
+    const unberuehrt=(von,bis)=>{const k=ed.children;for(let i=von;i<bis;i++)if(!gl(k[i],vorher[i]))return false;
+      for(let i=1;i<=e;i++)if(!gl(k[k.length-i],vorher[vorher.length-i]))return false;return true};
+    let gut=true;
+    if(hilfe.vorn){
+      if(a>0){marke(ed.children[a-1],true);befehl("insertParagraph")}
+      else{const li=liRand(ed.children[0],false);marke(li,false);befehl("insertParagraph");
+        const li2=ed.children[0]&&ed.children[0].firstElementChild;
+        /* den leeren Punkt markieren und „Entfernen“: Chrome macht ihn zum
+           Absatz (gemessen auch mit Farbe/Schrift, wo Ausrücken scheiterte) */
+        if(li2&&li2.tagName==="LI"&&!li2.textContent){const r=document.createRange();r.selectNodeContents(li2);sel.removeAllRanges();sel.addRange(r);befehl("delete")}else gut=false}
+      gut=gut&&ed.children.length===vorher.length+1&&leerP(ed.children[a])&&unberuehrt(0,a);
+    }
+    if(gut&&hilfe.hinten){const z=ed.children.length,L=ed.children[z-1-e];
+      marke(liRand(L,true),true);
+      for(let i=0;i<6&&ed.children.length===z;i++)befehl("insertParagraph");
+      const k=ed.children;gut=k.length===z+1&&leerP(k[k.length-1-e])&&liste(k[k.length-2-e])&&unberuehrt(0,a);
+    }
+    if(!gut){
+      console.info("Schritt: Hilfsabsatz wich ab, ohne Rückgängig",ed.innerHTML.slice(0,300));
+      schrittGruppeAus=true;try{for(let i=0;i<hn;i++)document.execCommand("undo")}finally{schrittGruppeAus=false}
+      ed.innerHTML=ganz;return fertig();
+    }
+    laenge=ed.children.length;
+  }
   for(const t of teile){
     const alt=t.alt();laenge+=t.soll.length-alt.length;
     const k0=alt[0],k1=alt[alt.length-1],r=document.createRange();
-    if(fest(k0))r.setStartBefore(k0);else r.setStart(k0,0);
-    if(fest(k1))r.setEndAfter(k1);else r.setEnd(k1,k1.childNodes.length);
+    const s0=mitListe&&liste(k0)&&liRand(k0,false)||k0,s1=mitListe&&liste(k1)&&liRand(k1,true)||k1;
+    if(fest(s0))r.setStartBefore(s0);else r.setStart(s0,0);
+    if(fest(s1))r.setEndAfter(s1);else r.setEnd(s1,s1.childNodes.length);
     sel.removeAllRanges();sel.addRange(r);
     if(t.html)document.execCommand("insertHTML",false,t.html);else document.execCommand("delete");
     n++;if(n<teile.length)staende.push(schrittSig(ed));
@@ -27710,7 +28041,7 @@ function schrittEnde(st){
        einsetzen (dann ohne Rückgängig, aber mit dem richtigen Inhalt) */
     console.warn("Schritt: insertHTML wich ab",ed.children.length,laenge,"IST",teile.map(t=>t.alt().map(k=>k.outerHTML).join("")).join("¦").slice(0,400),"SOLL",teile.map(t=>t.html).join("¦").slice(0,400));
     schrittGruppeAus=true;
-    try{for(let i=0;i<n;i++)document.execCommand("undo")}finally{schrittGruppeAus=false}
+    try{for(let i=0;i<n+hn;i++)document.execCommand("undo")}finally{schrittGruppeAus=false}
     const alt2=[...ed.children].slice(aG,vorher.length-eG);
     if(alt2.length){teile.forEach(t=>alt2[0].before(...t.box.childNodes));alt2.forEach(k=>k.remove())}else ed.innerHTML=ganz;
     teile.forEach(t=>schrittDekoSetzen(t.alt(),t.deko));
@@ -27726,7 +28057,17 @@ function schrittEnde(st){
    zweiten Aufruf nicht zu, dann gleich danach. Erkannt wird ein Stand an
    Blockfolge und Text, ohne Markierungen und Umbruchhilfen. */
 let schrittGruppen=[],schrittGruppeAus=false;
-function schrittSig(ed){const c=ed.cloneNode(true);schrittPutzen(c);return [...c.children].map(k=>k.tagName).join()+"|"+c.textContent}
+/* Alle Elemente, nicht nur die Blöcke: der Hilfsabsatz (schrittEnde) legt
+   erst einen leeren Listenpunkt an — mit Blockfolge und Text allein sah
+   dieser Zwischenstand aus wie der Stand vor dem Befehl, und Rückgängig lief
+   einen Schritt zu weit. Markierungen und Silbentrennung zählen nicht —
+   und auch keine Zeichenformate: beim Wiederholen spielt Chrome das
+   Entfernen eines eingefärbten Hilfspunkts mit <font> und einem leeren
+   <span> ab statt mit dem <span> von vorher, und die Gruppe blieb stehen. */
+const SIG_INLINE=/^(SPAN|FONT|B|STRONG|I|EM|U|S|STRIKE|SUB|SUP|MARK|SMALL|BIG|A|CODE|KBD)$/;
+function schrittSig(ed){const c=ed.cloneNode(true);schrittPutzen(c);
+  c.querySelectorAll(SCHRITT_MARKEN+",span.sh").forEach(m=>m.replaceWith(...m.childNodes));
+  return [...c.querySelectorAll("*")].filter(k=>!SIG_INLINE.test(k.tagName)).map(k=>k.tagName).join()+"|"+c.textContent.replace(/­/g,"")}
 document.addEventListener("input",e=>{
   if(e.inputType!=="historyUndo"&&e.inputType!=="historyRedo")return;
   const ed=$("#editor");if(!ed||schrittOffen||schrittGruppeAus||!ed.contains(e.target)&&e.target!==ed)return;

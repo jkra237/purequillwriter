@@ -45,6 +45,142 @@ immer genau einen Commit, der sie anfasst.
 
 ## Unveröffentlicht
 
+### Behoben
+
+- **Markierte leere Tabellenzellen waren unsichtbar** (Tom, 2026-12-01):
+  Wer mit der Maus über leere Zellen zog, sah nur zwei dünne Striche an den
+  Absatzmarken — markiert waren die Zellen trotzdem (Verbinden ging), man
+  sah es nur nicht. Jetzt wird eine gezogene Auswahl über mehrere Zellen
+  flächig hinterlegt wie in Word, mit derselben Überlagerung wie Zeile/
+  Spalte/Tabelle per Randklick (`zellZugZellen()` in `zellAuswahlZeichnen()`);
+  die Browsermarkierung in der Tabelle blendet `#paper.zellzug` dabei aus.
+  Innerhalb einer Zelle und von außen in die Tabelle hinein bleibt die
+  normale Textmarkierung.
+
+- **Lücke zwischen zwei Aufzählungen nach der Rücktaste** (Tom, 2026-12-01):
+  Rücktaste am Anfang eines Eintrags nimmt erst den Punkt weg (wie Word),
+  die zweite hängt den Text an den Eintrag davor. Übrig blieben zwei Listen
+  direkt untereinander, im Editor mit dem Abstand nach einer Liste — beim
+  Speichern und Laden fügt `listenOrdnen()` sie ohnehin zu einer zusammen,
+  die Lücke wäre nach dem nächsten Öffnen weg gewesen. Jetzt zeigt der
+  Editor gleiche Aufzählungen direkt untereinander schon ohne Abstand (nur
+  CSS, dieselbe Bedingung wie `listenOrdnen()`: gleicher Stil;
+  Nummerierungen bleiben getrennt). Ein eigener Rückgängig-Schritt, der die
+  Listen sofort zusammenfügt, wurde verworfen: `schrittEnde` setzt Listen an
+  einer Überschrift als Rand falsch ein, Strg+Z brachte den Text doppelt.
+  *Nachgezogen, nachdem `schrittEnde` das kann (unten):* `listenVerbinden()`
+  übernimmt die Rücktaste am Anfang eines Absatzes zwischen zwei Listen
+  gleicher Art (und Entf am Ende des letzten Punkts davor) als einen
+  Rückgängig-Schritt — Absatz an den innersten letzten Punkt, Listen
+  sofort eins nach den Regeln von `listenOrdnen()` (Aufzählung und
+  Nummerierung bleiben getrennt, Nummerierung nur, wenn sie weiterzählt),
+  Schreibmarke an der Nahtstelle. Das CSS bleibt für Listen, die auf
+  anderem Weg untereinander geraten. `listen-tasten.cjs` V1–V7, darunter
+  Toms Beispiel mit echter Rücktaste.
+
+- **Tabellenzeile länger als eine Seite lief durch Fußzeile und
+  Seitenabstand** (Tom, 2026-12-01: lange Liste in eine Zelle eingefügt,
+  der Text verschwand unter dem Seitenende — „das darf nie passieren“). Der
+  Umbruch verschob nur Zeilen, die auf eine Seite passen; eine längere blieb
+  stehen. Jetzt teilt `zeileTeilen()` sie wie Word über die Seiten: in jeder
+  Zelle rückt der erste Listenpunkt oder Absatz, der über das Seitenende
+  ragt, an den Anfang der nächsten Seite (reine Anzeige wie `pgli`, neue
+  Klasse `pgzell`, `pgliWeg()` räumt beide ab). Der Druck geht mit: Absätze
+  in Zellen zählen jetzt zu `seitenAnfaenge`. Neue Prüfung
+  `werkzeuge/pruefen/tabelle-lang.cjs` (echtes Einfügen per Strg+V, jede
+  Textzeile gegen Kopf-/Fußband und Seitenabstand, Druck gegen Bildschirm):
+  der alte Stand fällt in allen 10 Fällen durch (bis 44 verdeckte Zeilen),
+  der neue besteht alle, Seitenzahlen Druck = Bildschirm.
+
+- **Überschrift blieb klein; Listenpunkt → Überschrift kaputt** (Tom,
+  2026-12-01): Absatzformat „Überschrift 2“ ließ feste Schriftgrößen im Text
+  stehen (aus eingefügtem Web-Text, aus Chromes Verbinden) — der Text blieb
+  Fließtextgröße. Jetzt fallen beim Zuweisen einer Überschrift, eines Titels
+  oder Untertitels feste Größen weg, wie in Word; Farbe, Fett, Kursiv
+  bleiben. Ein Listenpunkt wurde zu `<h2><ul><li>…` (Liste in der
+  Überschrift), das Speichern zerlegte es zu einer leeren Überschrift; jetzt
+  verlässt er erst die Liste (Unterpunkte ganz hinaus) und wird dann
+  Überschrift. Mehrere markierte Absätze wurden über formatBlock zu EINER
+  Überschrift mit Zeilenumbrüchen; jetzt jeder Absatz eine
+  (`absatzTagSetzen()`). Nach formatBlock stand die Auswahl außerhalb des
+  Textes — Textstelle wird gemerkt und wieder gesetzt. 18 Ausgangslagen
+  geprüft (Fließtext, Spans aus Paste/Web/Chrome, fett, zentriert, erster/
+  mittlerer/Unterpunkt, Nummerierung, Überschrift, Titel, Zelle,
+  Dokumentanfang, Toms Fall), je Größe, Struktur, Marke und Rückgängig.
+
+- **Enter und Rücktaste in Listen durchgeprüft** (Tom, 2026-12-01): neue
+  Prüfliste `werkzeuge/pruefen/listen-tasten.cjs` mit echten Tasten
+  (Electron sendInputEvent), 29 Fälle gegen das Verhalten von Word, je mit
+  Strukturprüfung und Strg+Z. Gefunden und behoben:
+  - **„Punkt weg“ und Ausrücken per Rücktaste waren kein Rückgängig-Schritt**
+    (`listenPunktWeg` änderte den Text direkt): Strg+Z sprang darüber und
+    nahm das davor Getippte zurück. Jetzt `listenPunktSchritt()` über
+    `einSchritt`; die Marke wird danach über den Pfad zum neuen Absatz
+    gesetzt — über die Textstelle landete sie am Ende des Punkts davor, und
+    die zweite Rücktaste löschte dessen letzten Buchstaben.
+  - **Enter in einem leeren Unterpunkt** legte die Unterliste direkt in die
+    Liste (`<ul><li/><ul>`, ungültig). Jetzt rückt er wie in Word eine Ebene
+    hinaus (`listenEnterLeer()`).
+  - **Chrome schrieb beim Verbinden über eine Listengrenze die Grundschrift
+    als Inline-Stil in den Text** (`color:var(--ink)`,
+    `font-size:calc(var(--fs,12pt) * var(--zoom))`), bis ins gespeicherte
+    Dokument. `chromeStilWeg()` nimmt genau diese Werte nach jeder Eingabe
+    und beim Speichern wieder heraus.
+  Nachgezogen (beide Einträge unten bzw. hier): das Rückgängig am ersten
+  Punkt unter einer Überschrift oder am Dokumentanfang, und das
+  **überzählige `<br>` vor der Unterliste** (Fall E11): Enter am Ende eines
+  Punkts mit Unterpunkten legt `<li><br><ul>…` an, tippt man dort, bleibt
+  `X<br><ul>` stehen. Unsichtbar, aber Ballast im Dokument. `listenOrdnen()`
+  nimmt ein `<br>` direkt vor einer Unterliste jetzt heraus, wenn davor
+  Inhalt steht (ein `<br>` allein hält den leeren Punkt offen, eines nach
+  einem `<br>` ist eine gewollte Leerzeile) — also beim Speichern und
+  Laden. Im Editor bleibt es bewusst stehen: dort live entfernt, nahm
+  Strg+Z Enter und den ersten Buchstaben zusammen zurück (gemessen).
+  `listen-tasten.cjs` 29/29, `check-umlauf` 54/54.
+
+- **Rückgängig an Listen mit Überschrift davor (oder am Dokumentanfang/
+  -ende)** (2026-12-01): `schrittEnde` ersetzt den geänderten Bereich per
+  `insertHTML` und braucht dafür Ränder, die Chrome nicht verbiegt — bisher
+  nur Absätze, feste Blöcke, Tabellen und einzelne Überschriften. Lag eine
+  Liste am Rand und davor eine Überschrift, fand es keinen und ließ den
+  Befehl ganz ohne Rückgängig-Schritt („kein passender Rand“); Strg+Z nahm
+  dann den vorigen Schritt auf dem veränderten Text zurück — der Text stand
+  doppelt oder das davor Getippte verschwand statt der Änderung. Jetzt gilt
+  als zweite Wahl auch eine Liste als Rand: markiert wird vom Anfang ihres
+  ersten bis zum Ende ihres (innersten) letzten Eintrags, nicht die Liste
+  selbst — so ersetzt Chrome sauber. Ebenso ein Absatz, an dessen Stelle
+  eine Liste tritt. Beginnt die Markierung in einer Liste, muss sie auch in
+  einer enden (sonst hängt Chrome die folgenden Absätze in die Liste).
+  Liegen zwischen den Listen neue Absätze (mittlerer Punkt wird Absatz),
+  gilt das nicht — Chrome nähme sie in die erste Liste.
+  **Liste wird Absatz am Rand** (Aufzählung aus, Rücktaste am ersten
+  Punkt; davor Überschrift oder Dokumentanfang, dahinter Überschrift oder
+  Dokumentende): dafür gibt es keine Markierung, die Chrome sauber ersetzt
+  (sechs gemessen). Jetzt setzt `schrittEnde` erst einen leeren
+  Hilfsabsatz neben die Liste — mit Befehlen, die Chrome selbst sauber
+  ausführt: Enter am Ende der Überschrift davor; am Dokumentanfang Enter am
+  Anfang des ersten Punkts und den leeren Punkt entfernen (wird Absatz,
+  auch mit Farbe/Schrift — Ausrücken scheiterte daran); hinten Enter am
+  Ende des letzten Punkts, bis die Liste verlassen ist — und ersetzt von
+  ihm aus wie von einem gewöhnlichen Absatz. `schrittGruppen` bündelt die
+  Browserschritte zu einem. Dafür erkennt `schrittSig` Zwischenstände jetzt
+  an allen Elementen, nicht nur an Blockfolge und Text: der leere
+  Hilfspunkt sah sonst aus wie der Stand vor dem Befehl, und Rückgängig
+  lief einen Schritt zu weit (nahm das davor Getippte mit).
+  Ist der erste Punkt eingefärbt, spielt Chrome beim Wiederholen das
+  Entfernen des Hilfspunkts mit `<font>` und einem leeren `<span>` ab;
+  darum zählt `schrittSig` Zeichenformate (span, font, b, i …) nicht mit,
+  nur Blöcke, Umbrüche und Text — sonst blieb Wiederholen dort stehen.
+  Neue Prüfliste `werkzeuge/pruefen/undo-alle.cjs` (39 Fälle, je
+  Rückgängig, Wiederholen und das davor Getippte): mit dem Stand vor dem
+  Fix 34 Fehler in den ersten 23 Fällen, jetzt keiner;
+  `listen-tasten.cjs` 36/36.
+
+## 1.7.1 — eingereicht 2026-11-27
+
+1.7.0 wurde gebaut und hochgeladen, aber nie veröffentlicht: im Manifest
+fehlte tr-TR, das Partner Center nimmt dieselbe Nummer nicht zweimal.
+
 ### Neu
 
 - **Silbentrennung** (Tom, 2026-11-27): Schalter je Dokument unter
@@ -147,6 +283,9 @@ immer genau einen Commit, der sie anfasst.
   dem Bau von 1.6.0): Die Hilfe nennt den Status „fertig“ auf Spanisch
   „Terminado“ und auf Italienisch „Finito“, die Oberfläche zeigt „Listo“
   und „Fatto“. Hilfetext an die Oberfläche angleichen.
+  *Erledigt (nachgemessen 2026-12-01):* Die Hilfe nennt in allen sieben
+  Sprachen dieselben Namen wie die Oberfläche (es „Listo“, it „Fatto“);
+  „Terminado“/„Finito“ stehen nirgends mehr in `index.html`.
 
 
 ## 1.6.2 — freigegeben 2026-11-17
