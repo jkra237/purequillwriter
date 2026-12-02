@@ -176,7 +176,7 @@ immer genau einen Commit, der sie anfasst.
   Fix 34 Fehler in den ersten 23 Fällen, jetzt keiner;
   `listen-tasten.cjs` 36/36.
 
-## 1.7.1 — eingereicht 2026-11-27
+## 1.7.1 — freigegeben (gemeldet 2026-12-02)
 
 1.7.0 wurde gebaut und hochgeladen, aber nie veröffentlicht: im Manifest
 fehlte tr-TR, das Partner Center nimmt dieselbe Nummer nicht zweimal.
